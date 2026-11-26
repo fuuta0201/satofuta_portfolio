@@ -2,14 +2,15 @@
 
 佐藤楓太のポートフォリオサイトを全面刷新するプロジェクトです。
 
-既存のAstroアプリケーション撤去、ハーネス初期化、product discoveryは完了しました。現在は情報設計とvisual directionを先に決め、その要件から技術スタックと公開基盤を選び直す段階です。アプリケーションの開発・build commandはまだありません。
+既存applicationの撤去、product discovery、experience design、初回releaseの技術選定まで完了しました。次は承認済み要件を実装へ渡すapplication foundationを構築します。
 
 ## 現在地
 
 - 作業ブランチ: `feature/site-renewal`
-- 現在フェーズ: `P3` experience／design system
-- 次のタスク: 情報設計とvisual directionの確定
-- framework／hosting: 未決定。Astro、Next.js、Void、Cloudflare、Vercel等をdesign要件から比較予定
+- 現在フェーズ: `P4` foundation／implementation
+- 次のタスク: application foundationの計画作成
+- framework／hosting: Astro static output／Cloudflare Workers Static Assets＋Workers Builds
+- runtime／package manager: Node.js 26.13.1 LTS（`.node-version`）／npm
 
 背景、仕様、判断、ロードマップの正本は [`docs/PROJECT.md`](docs/PROJECT.md)、タスク単位の計画と検証証拠は [`docs/tasks/`](docs/tasks/) を参照してください。
 
@@ -24,4 +25,4 @@ python3 -m unittest scripts/test_check_harness.py
 
 ## Development
 
-フレームワーク、package manager、application test、hostingは未決定です。選定完了後に、再現可能なinstall、development、integrated check、build、previewのcommandをここへ追加します。
+application foundationは未実装で、現時点では`package.json`と`package-lock.json`もありません。`npm ci`を含むdevelopment、integrated check、build、preview commandはfoundation taskで追加します。

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>T-004 Visual Directions</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./prototype.js" defer></script>
+  </head>
+  <body data-variant="c">
+    <a class="skip-link" href="#main">本文へ移動</a>
+
+    <div class="review-switcher" aria-label="Visual directionを切り替える">
+      <span class="review-switcher__label">Direction</span>
+      <button type="button" data-switch="a" aria-pressed="false">A</button>
+      <button type="button" data-switch="b" aria-pressed="false">B</button>
+      <button type="button" data-switch="c" aria-pressed="true">C</button>
+    </div>
+
+    <header class="site-header" data-header>
+      <a class="wordmark" href="#top" aria-label="Futa Sato トップへ">FS</a>
+      <nav aria-label="主要ナビゲーション">
+        <a href="#about">About</a>
+        <a href="./works.html">Works</a>
+        <a href="https://github.com/fuuta0201" target="_blank" rel="noreferrer" aria-label="GitHub（新しいタブで開く）">GitHub ↗</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="hero__grid" aria-hidden="true"></div>
+        <div class="hero__pointer-field" aria-hidden="true">
+          <span></span>
+        </div>
+
+        <p class="eyebrow"><span>PORTFOLIO</span><span>2026—</span></p>
+
+        <h1 id="hero-title" class="hero__title">
+          <span class="hero__name">FUTA</span>
+          <span class="hero__name hero__name--second">SATO</span>
+          <span class="hero__role">WEB<br />ENGINEER</span>
+        </h1>
+
+        <div class="hero__footer">
+          <p class="hero__statement">
+            Design with intent.<br />Build with evidence.
+          </p>
+          <div class="hero__actions">
+            <a class="text-link" href="#about">Explore profile <span>↓</span></a>
+            <a class="text-link" href="#featured">View featured work <span>↘</span></a>
+          </div>
+          <p class="hero__status"><i></i> Available for new discoveries</p>
+        </div>
+
+        <div class="hero__index" aria-hidden="true">
+          <span>35.6812° N</span>
+          <span>139.7671° E</span>
+          <span>LOCAL / WEB</span>
+        </div>
+      </section>
+
+      <section class="about" id="about" aria-labelledby="about-title">
+        <div class="section-index">
+          <span>01</span>
+          <span>ABOUT</span>
+        </div>
+        <div class="about__content">
+          <h2 id="about-title">
+            Webを、<br />考えて、つくる。
+          </h2>
+          <div class="about__copy">
+            <p class="about__lead">
+              WebアプリケーションとWebサイトをつくる、フロントエンドエンジニアです。
+            </p>
+            <p>
+              情報の組み立てから、画面の手触り、実装、検証まで。成果物だけでなく、そこへ至る判断も含めて設計します。
+            </p>
+            <ul class="metadata" aria-label="関心領域">
+              <li><span>01</span>Web technologies</li>
+              <li><span>02</span>Full-stack frameworks</li>
+              <li><span>03</span>Platform-independent tools</li>
+              <li><span>04</span>AI development</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="featured" id="featured" aria-labelledby="featured-title">
+        <div class="featured__header">
+          <div class="section-index section-index--dark">
+            <span>02</span>
+            <span>FEATURED WORK</span>
+          </div>
+          <p class="featured__counter">01 / 04</p>
+        </div>
+
+        <div class="featured__layout">
+          <div class="featured__copy">
+            <p class="featured__type">Corporate website / Full renewal</p>
+            <h2 id="featured-title">Freestyle<br />栁屋商会</h2>
+            <p>
+              企画・情報設計・デザイン・実装・検証を、一つの開発ハーネスで再構築したWebサイト。
+            </p>
+            <dl>
+              <div><dt>ROLE</dt><dd>Design / Engineering</dd></div>
+              <div><dt>YEAR</dt><dd>2026</dd></div>
+              <div><dt>STATUS</dt><dd><i></i> Live</dd></div>
+            </dl>
+            <div class="featured__links">
+              <a href="https://freestyle-yanagiya.jp/" target="_blank" rel="noreferrer" aria-label="FREESTYLE 栁屋商会の公開サイト（新しいタブで開く）">Open live site <span>↗</span></a>
+              <a href="./works.html">All works <span>→</span></a>
+            </div>
+          </div>
+
+          <div class="work-visual">
+            <div class="work-visual__chrome">
+              <span></span><span></span><span></span>
+              <p>freestyle-yanagiya.jp</p>
+            </div>
+            <picture class="work-visual__capture">
+              <source media="(max-width: 760px)" srcset="./assets/freestyle-mobile.png" />
+              <img src="./assets/freestyle-desktop.png" alt="FREESTYLE 栁屋商会のトップページ" />
+            </picture>
+          </div>
+        </div>
+
+        <div class="featured__ticker" aria-hidden="true">
+          <span>DESIGN SYSTEM</span><i></i><span>RESPONSIVE</span><i></i><span>ACCESSIBILITY</span><i></i><span>PERFORMANCE</span>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,6 +1,6 @@
 # Futa Sato Portfolio Renewal — Project Control Document
 
-最終更新: 2026-11-19
+最終更新: 2026-11-22
 
 この文書は背景、仕様、設計、phase、意思決定、未解決事項、現在地、task索引の正本です。taskごとの計画と証拠は `docs/tasks/` が所有します。未確認情報は仮説、未決定、要確認として管理します。
 
@@ -302,38 +302,72 @@ K-001、K-002、K-005は、実装に関与していないWeb engineer 3名を対
 
 | ID | route / screen / flow | 目的 | 主な内容・操作 | entry / exit | 権限・状態 |
 | --- | --- | --- | --- | --- | --- |
-| IA-001 | `/`候補 | 人物像と価値を短時間で伝える | hero、主要導線、詳細への入口 | 外部流入／About・Works・外部profile | public |
-| IA-002 | portfolio exploration flow | サイトを制作物として巡回させる | content、作品、実装／表現の発見。具体的なroute構成はdesign taskで比較する | top／各発見から次の関心へ | public、direct access可能 |
-| IA-003 | About | 現在の人物像、活動、制作姿勢を伝える | profile、背景、関心、GitHub／将来の発信先へのicon導線 | exploration flowの一部 | public |
-| IA-004 | Works | 制作物を通して判断と技術を具体的に示す | 背景、担当、課題、判断、成果、使用技術、link／media | exploration flowの中心 | public、作品ごとの公開可否あり |
+| IA-001 | `/` | 初期viewportを入口に人物像と価値を短時間で伝え、同じpage内のAboutへつなぐ | viewportの大部分を使うhero、主要導線、下端から覗くAbout、外部profile | 外部流入／page内About・Works一覧 | public |
+| IA-002 | hybrid exploration flow | topとAboutは一続きにscrollし、Worksは専用一覧routeで巡回する | content、作品、実装／表現の発見 | `/`と`/works`を往復し、各作品の公開site／GitHubへ進む | public、direct access可能 |
+| IA-003 | `/#about` | 現在の人物像、活動、制作姿勢を伝え、最優先作品へつなぐ | profile、背景、関心、GitHub／将来の発信先へのicon導線、Freestyle 栁屋商会のfeatured preview | heroからscroll／Works一覧または公開siteへの導線 | public、直接anchor到達可能 |
+| IA-004 | `/works` | 4件の制作物を順番に眺め、概要と実物への導線を一覧内で理解する | 縦方向のeditorial layout。優先順位、概要、役割、代表visual、使用技術、存在する公開site／GitHub link | hero／About／各作品の外部公開先 | public、通常の縦scrollとkeyboardで利用可能 |
 
 ### 9.2 Visual direction
 
 portfolio自体を継続する個人開発・代表作品として扱い、巡回するほど実装や表現を発見できる体験にする。装飾の多さではなく情報設計、visual hierarchy、interaction、responsive、実装品質の一貫性でデザイン力と開発力を示す。`refactor/renewal`の「初期viewportでheroと主要navigationを完結させる」考え方は探索入力とし、既存のdot背景、shiny text、dark mode、component実装は採用済み仕様として扱わない。
 
+visualの土台はeditorial／preciseとし、大胆なtypography、明確なgrid、余白、読みやすいhierarchyで設計力を示す。digital laboratoryの要素は、番号、状態、座標、technical label、局所interaction／motion等として発見箇所へ限定し、常時全面を覆う装飾にはしない。
+
+初期viewportはheroをほぼ画面いっぱいにし、下端からAboutの一部を覗かせる。hero単体の完成度を保ちながら、下に続くcontentをscroll indicatorだけに依存せず視覚的に伝える。
+
+Aboutの後には最優先作品「Freestyle 栁屋商会」を1件だけ大きなfeatured workとして置き、公開siteとWorks一覧への入口にする。他3件の小型cardはtopへ並べず、`/works`で初めて発見できる情報量を残す。
+
+`/works`は4作品を大きく縦に並べるeditorial layoutとし、scrollに応じて主役が次の作品へ移る。horizontal scrollやdragを必須にせず、作品ごとのlayout、typography、media、局所interactionに変化を付ける。表示順はW-001、W-004、W-003、W-002を維持する。
+
+初回releaseでは作品ごとの詳細routeを設けない。個人開発の紹介として過剰なcase studyを要求せず、各作品のvisual、概要、役割、使用技術、主要linkを`/works`内で完結させる。公開site、live demo、GitHub repositoryは存在するものだけを明示して直接linkする。
+
 ### 9.3 Design tokens
 
 | ID | category | semantic role | value / scale | accessibility notes | 状態 |
 | --- | --- | --- | --- | --- | --- |
-| DS-001 | color | foreground／background／accent | 未決定 | contrastとtheme状態をdesign時に検証 | planned |
+| DS-001 | color | light surface／ink／muted | `#F7F7F4`／`#111111`／`#666666` | ink 17.59:1、muted 5.35:1相当。本文はこの組合せを基準にする | approved |
+| DS-002 | color | dark surface／ink | `#0B0B0D`／`#F4F4F0` | 17.83:1相当。intentional dark sectionだけに使用 | approved |
+| DS-003 | color | electric blue accent | light上`#2D4BFF`、dark上のsmall text／iconは`#7187FF` | light上5.49:1、dark上6.19:1相当。large display shapeは`#2D4BFF`を維持できるが、normal textはsurface別tokenを使う | approved |
+| DS-004 | visual language | editorial base／technical accent | 大胆なtype、12-columnを基準にしたgrid、広い余白、最大約2°の限定的な傾き | 情報hierarchyを装飾より優先し、本文blockは傾けない | approved |
+| DS-005 | typography | modern sans + metadata monospace | 日本語／英語はsans。displayはfluid scale、本文は最低16px。番号、metadata、技術情報だけmonospace | font style／italicだけで意味を伝えず、本文のline-heightは1.5以上 | approved |
+| DS-006 | spacing／shape | fluid gutter／section rhythm／radius | gutter `clamp(1.15rem, 4vw, 4.5rem)`、section block 7〜12rem相当、selected directionのradiusは最大1.5rem | 320pxからcontentがclipせず、200% zoomでも読む順序を維持 | approved |
+| DS-007 | motion | editorial kinetic + one laboratory interaction | Heroの輪郭図形だけpointerへ約280msで追従。touchは最初のviewportのscrollへ僅かに連動。その他は通常scrollとCSS state | motionなしでも同じ情報、順序、操作を維持 | approved |
+
+light／darkは利用者themeとして全画面を反転させず、contentの深度と場面転換を示すart directionとして使う。OS themeにかかわらず承認済み配色を維持し、dark sectionへ入る際の色変化はmotionを減らしても情報を失わない。
+
+typographyはmodern sansの日本語／英語を主役にし、monospaceは作品番号、状態、日付、role、technology等のmetadataへ限定する。個性はfontの奇抜さではなく、大きなscale差、weight、意図的な改行、grid、余白から作る。
+
+共通accentはelectric blue系とし、link、focus、active state、technical label等、意味のある状態へ限定する。light surfaceでは`#2D4BFF`、dark surfaceのnormal text／iconでは`#7187FF`を使い分け、旧proposalの`#3D50F5`は継承しない。
+
+motionはeditorial kineticを主軸にし、大きな文字とsection transitionを通常の縦scrollへ同期する。cursor／pointerへ反応するlaboratory表現はHeroの輪郭図形だけに限定し、touch、keyboard、reduced motionでも情報と操作を失わない。scroll hijack、操作待ち、contentを初期状態で不可視にするrevealは採用しない。
 
 ### 9.4 Component contracts
 
 | ID | component | responsibility | states / variants | accessibility | story/test | 状態 |
 | --- | --- | --- | --- | --- | --- | --- |
-| UI-001 | primary navigation | 主要情報への移動 | responsive、focus、current | keyboard、label、focus visibility | interaction test候補 | planned |
+| UI-001 | primary navigation | top／About／Works／GitHubへの移動 | hero minimal、sticky compact、current、focus | semantic `nav`、単一DOM、skip link、keyboard、focus visibility | direct access、scroll、Tab、reduced motion | approved contract |
+| UI-002 | Hero | 人物名、職種、探索開始を初期viewportで伝える | desktop／touch／reduced motion | title文字は固定。輪郭図形はdecorativeで`aria-hidden`。主要linkは常時操作可能 | pointer、touch scroll、reduced motion、no-JS | approved contract |
+| UI-003 | About | 現在の活動と関心を簡潔に伝える | responsive 2-column／1-column | semantic headingとlist。装飾順とDOMの読む順序を一致 | 320px、200% zoom、heading order | approved contract |
+| UI-004 | Featured work | topでFreestyleだけを強く提示する | desktop／mobile media、dark surface | visualだけを唯一のlinkにせず、公開siteとWorks一覧をtext linkでも提供 | image failure、keyboard、external link | approved contract |
+| UI-005 | Works entry | 一覧内で1作品のvisual、概要、role、technology、linkを完結させる | image、diagram、terminal、light／dark | article単位のheading。visual linkとtext linkにaccessible name。横scrollを必須にしない | 4 fixtures、missing optional link、mobile、keyboard | approved contract |
+| UI-006 | external profile／work link | 公開site、live demo、GitHubへ移動 | configured／omitted、focus、visited | 新しいtabで開き、表示上は`↗`、accessible nameでは「新しいタブで開く」を明示。`rel="noreferrer"` | URL validation、Tab、name、target／rel | approved contract |
+| UI-007 | Work media | 作品の実物またはcode-native表現を提示 | desktop／mobile source、image／diagram／terminal | width／heightまたはaspect-ratioを予約しCLSを防ぐ。altを持ち、図解内textはDOM text | source選択、alt、broken image、CLS | approved contract |
+
+`UI-001`はhero内ではvisualを妨げない最小限のnavigationとして表示し、Aboutが近づくとcompactなsticky headerへ移行する。sticky状態では現在地、top／About、Works、GitHubを識別可能にする。page direct access、keyboard focus、`prefers-reduced-motion: reduce`ではtransition完了を待たず利用可能なheaderを表示し、focus順序とDOM上のnavigationを切り替えで重複させない。
+
+初回releaseはbuild済みstatic contentを配信するため、公開pageの正常系にruntime loading／empty stateを設けない。必須profile、4 Works、必須画像、ID、表示順の欠落はbuild時validationで失敗させる。optionalなGitHub／live linkは値がない場合にlink要素ごとrenderせず、空linkやdisabled linkを出さない。画像取得失敗時もtext情報と外部linkは利用でき、予約済み領域でlayout shiftを起こさない。
 
 ## 10. Verification strategy
 
-品質gateとtest layerは確定済みだが、具体的なpackageとapplication commandはframework選定後に確定する。下表のPlaywright、axe、Lighthouse CI、Vitestは現時点の有力候補であり採用済みではない。
+品質gateとtest layerは確定済みで、exact package versionと実行scriptはfoundationで互換性を確認して固定する。
 
 ### 10.1 Test layers
 
 | layer | 保証するもの | 対象外 | command / environment |
 | --- | --- | --- | --- |
 | static | format、lint、framework／TypeScript、content schema、link／asset contract | browser behavior | framework選定後にtypecheck／lint／format／content validationをfoundationでscript化 |
-| unit | data mapping、order／ID uniqueness、link visibility、motion policy等のpure logic | real browser layout | Vitest 5、Node environment |
-| interaction | keyboard／pointer、role、focus、navigation state、reduced motion | live hosting | Playwright Chromiumのproduction preview。必要に応じcomponent-level testを追加 |
+| unit | data mapping、order／ID uniqueness、link visibility、motion policy等のpure logic | real browser layout | Vitest、Node environment |
+| interaction | component単位のkeyboard／pointer、role、focus、navigation state、reduced motion | page間journey、3 engine互換性 | Storybook storyの`play`関数をVitest addon＋Playwright Chromiumで実行 |
 | integration | build済みroute、metadata、asset、404、security header、content→UI境界 | production service account | production buildをlocal previewで検証 |
 | E2E | 主要journeyとbrowser compatibility | exhaustive edge cases | Playwright Chromium／Firefox／WebKit、Mobile Chrome／Mobile Safari。代表実機を補完 |
 | accessibility | 自動検出可能なWCAG違反、keyboard、focus、screen reader理解 | visual／認知上の全問題 | `@axe-core/playwright`とmanual review。自動scanだけでWCAG適合を主張しない |
@@ -442,4 +476,6 @@ taskのcommand結果、review、handoffは各task fileだけに記録する。�
 
 ## 16. Supplementary document registry
 
-補助文書は未登録。新設する場合は、path、所有情報、分離理由、更新契機を先にここへ登録する。
+| path | owner | 分離理由 | 更新契機 |
+| --- | --- | --- | --- |
+| `design/prototypes/t004-visual-directions/` | `T-004` | framework選定前にvisual、responsive、motionの複数案を比較する破棄可能なstatic prototype | ownerのvisual案選択、interaction修正、T-004完了時の保持／削除判断 |

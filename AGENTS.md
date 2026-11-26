@@ -26,6 +26,9 @@
 ## Git and GitHub collaboration
 
 - local repositoryの確認・branch・diff・commitには `git` を使用してよい。GitHub上のPR、comment、repository設定などには `gh` を使用してよい。
+- 1 commitのscopeは最大でも1 taskとし、完了したtaskの変更を未commitのまま次taskへ持ち越さない。taskが大きい場合は、独立して説明・検証・revertできるsubtask単位へさらに分割する。
+- commitにはapplication code、test、task file、`docs/PROJECT.md`等、その変更を成立させる正本更新を同じ単位で含める。別taskの変更や未完了の変更を混在させない。
+- taskの独立reviewと必要なowner reviewが完了したら、次taskの実装や計画確定へ進む前にcommit候補の対象、message、影響をownerへ提示し、明示承認後すぐにcommitする。
 - commit message、code comment、PRのtitle／body／comment、documentationは日本語で記載する。固有名詞、識別子、command、API名は原表記を保ってよい。
 - code commentはcodeから分かるwhatを言い換えず、制約、選択理由、直感に反する事情などのwhyを1〜2行で簡潔に書く。whyが不要ならcommentを追加しない。
 - PRを作成・更新するときは必ず `.agents/skills/pull-request-workflow/SKILL.md` を使用し、概要、commitごとの実装内容、test内容、review観点を含む日本語本文を作る。

@@ -8,7 +8,7 @@
 
 - 作業ブランチ: `feature/site-renewal`
 - 現在フェーズ: `P4` foundation／implementation
-- 次のタスク: application foundationの計画作成
+- 実行中タスク: `T-005` application foundationの構築
 - framework／hosting: Astro static output／Cloudflare Workers Static Assets＋Workers Builds
 - runtime／package manager: Node.js 26.13.1 LTS（`.node-version`）／npm
 

@@ -9,6 +9,8 @@
 | Template role | project |
 | Owner review | required — portfolioの目的、閲覧者、公開content、成功条件を確定するため |
 | Plan approval | approved |
+| Review base | legacy-unrecorded |
+| Review head | legacy-unrecorded |
 
 ## 目的
 
@@ -98,6 +100,7 @@ portfolio renewalの優先利用者、期待行動、content、情報設計、�
 ## Independent review
 
 - Reviewer context: fresh / no implementation conversation
+- Review range: legacy-unrecorded — immutable range導入前にreview済みのため正確なcommit境界は推測しない
 - Verdict: pass
 - Findings: 初回のmedium 2件、low 2件を修正。re-reviewで残存findingなし。
 - Re-review: pass — 23 tests、project mode、Python compile、diff checkと正本／task整合を再確認。

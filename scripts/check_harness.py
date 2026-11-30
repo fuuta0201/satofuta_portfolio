@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -73,6 +74,7 @@ VALID_TASK_STATUSES = {
 
 COMPLETE_VERIFICATION_RESULTS = {"pass", "passed", "success", "not_applicable"}
 COMPLETE_REVIEW_VERDICTS = {"pass", "pass_with_non_blocking_findings"}
+LEGACY_REVIEW_RANGE_TASK_IDS = {"T-001", "T-002", "T-003", "T-004"}
 
 REQUIRED_PR_HEADINGS = (
     "## 概要",
@@ -103,6 +105,17 @@ TEMPLATE_README_SNIPPETS = (
     "Template role: maintenance",
     "python3 scripts/check_harness.py --mode project",
 )
+
+
+def legacy_review_range_allowed(
+    task_id: str, status: str, review_base: str, review_head: str
+) -> bool:
+    return (
+        task_id in LEGACY_REVIEW_RANGE_TASK_IDS
+        and status == "done"
+        and review_base == "legacy-unrecorded"
+        and review_head == "legacy-unrecorded"
+    )
 
 
 def parse_args() -> argparse.Namespace:
@@ -184,6 +197,23 @@ def table_data_rows(markdown: str) -> list[list[str]]:
         if cells and cells[0].lower() not in {"command / review", "項目"}:
             rows.append(cells)
     return rows
+
+
+def commit_checkpoint_messages(task_text: str) -> list[str]:
+    plan = section(task_text, "### Commit checkpoints", "### Expected changes")
+    return re.findall(r"^\d+\. `([^`]+)` — ", plan, re.MULTILINE)
+
+
+def commit_review_rows(task_text: str) -> list[list[str]]:
+    owner_review = section(
+        task_text, "## Owner review", "## Decisions and discoveries"
+    )
+    review_log = section(owner_review, "### Commit review log", "## End")
+    return [
+        row
+        for row in table_data_rows(review_log)
+        if row and row[0].lower() != "checkpoint"
+    ]
 
 
 def decision_rows(project_text: str) -> list[list[str]]:
@@ -317,6 +347,289 @@ def main() -> int:
                     f"owner review mismatch for {task_id}: "
                     f"index={index_owner}, file={owner_match.group(1)}"
                 )
+            elif status != "done" and index_owner != "required":
+                errors.append(
+                    f"active task must require owner review before commit: {relative}"
+                )
+            if task_id not in LEGACY_REVIEW_RANGE_TASK_IDS:
+                checkpoints = commit_checkpoint_messages(task_text)
+                commit_reviews = commit_review_rows(task_text)
+                if not checkpoints:
+                    errors.append(f"task lacks commit checkpoints: {relative}")
+                if len(commit_reviews) != len(checkpoints):
+                    errors.append(
+                        f"commit review log count mismatch in {relative}: "
+                        f"checkpoints={len(checkpoints)}, reviews={len(commit_reviews)}"
+                    )
+                review_sequence_open = False
+                incomplete_commit_reviews = False
+                self_commits = 0
+                previous_completed_commit = ""
+                self_commit_index: int | None = None
+                last_nonfuture_index = -1
+                repository_head = ""
+                if (root / ".git").exists():
+                    repository_head_result = subprocess.run(
+                        ["git", "-C", str(root), "rev-parse", "HEAD"],
+                        check=False,
+                        capture_output=True,
+                        text=True,
+                    )
+                    if repository_head_result.returncode == 0:
+                        repository_head = repository_head_result.stdout.strip()
+                task_review_base_match = re.search(
+                    r"^\| Review base \| `?([^`|]+)`? \|$",
+                    task_text,
+                    re.MULTILINE,
+                )
+                task_review_base = (
+                    task_review_base_match.group(1).strip()
+                    if task_review_base_match
+                    else ""
+                )
+                for review_index, (checkpoint, review_row) in enumerate(
+                    zip(checkpoints, commit_reviews)
+                ):
+                    if len(review_row) != 5:
+                        errors.append(
+                            f"invalid commit review row in {relative}: {checkpoint}"
+                        )
+                        continue
+                    label, candidate_base, verdict, owner_result, commit = review_row
+                    label = label.strip("`")
+                    candidate_base = candidate_base.strip("`")
+                    commit = commit.strip("`")
+                    if label != checkpoint:
+                        errors.append(
+                            f"commit review checkpoint mismatch in {relative}: "
+                            f"plan={checkpoint}, log={label}"
+                        )
+                    is_future = (
+                        candidate_base == "pending"
+                        and verdict == "not_run"
+                        and owner_result == "pending"
+                        and commit == "pending"
+                    )
+                    if is_future:
+                        review_sequence_open = True
+                        incomplete_commit_reviews = True
+                        continue
+                    last_nonfuture_index = review_index
+                    if review_sequence_open:
+                        errors.append(
+                            f"commit review checkpoints are out of order in {relative}: "
+                            f"{checkpoint}"
+                        )
+                    if not re.fullmatch(r"[0-9a-f]{7,40}", candidate_base):
+                        errors.append(
+                            f"invalid commit candidate base in {relative}: {checkpoint}"
+                        )
+                    if verdict == "not_run":
+                        if owner_result != "pending" or commit != "pending":
+                            errors.append(
+                                f"unreviewed commit candidate has advanced state in "
+                                f"{relative}: {checkpoint}"
+                            )
+                        review_sequence_open = True
+                        incomplete_commit_reviews = True
+                    elif verdict in COMPLETE_REVIEW_VERDICTS:
+                        if owner_result == "pending" and commit == "pending":
+                            review_sequence_open = True
+                            incomplete_commit_reviews = True
+                        elif owner_result != "approved" or not (
+                            commit == "self"
+                            or re.fullmatch(r"[0-9a-f]{7,40}", commit)
+                        ):
+                            errors.append(
+                                f"reviewed commit lacks owner approval or commit reference "
+                                f"in {relative}: {checkpoint}"
+                            )
+                    else:
+                        errors.append(
+                            f"invalid commit review verdict in {relative}: {checkpoint}"
+                        )
+                    if commit == "self":
+                        self_commits += 1
+                        self_commit_index = review_index
+                    if (root / ".git").exists() and re.fullmatch(
+                        r"[0-9a-f]{7,40}", candidate_base
+                    ):
+                        base_resolved = subprocess.run(
+                            [
+                                "git",
+                                "-C",
+                                str(root),
+                                "rev-parse",
+                                "--verify",
+                                f"{candidate_base}^{{commit}}",
+                            ],
+                            check=False,
+                            capture_output=True,
+                            text=True,
+                        )
+                        if base_resolved.returncode != 0:
+                            errors.append(
+                                f"commit candidate base does not resolve in {relative}: "
+                                f"{candidate_base}"
+                            )
+                            continue
+                        base_sha = base_resolved.stdout.strip()
+                        if review_index == 0 and re.fullmatch(
+                            r"[0-9a-f]{7,40}", task_review_base
+                        ):
+                            task_base_resolved = subprocess.run(
+                                [
+                                    "git",
+                                    "-C",
+                                    str(root),
+                                    "rev-parse",
+                                    "--verify",
+                                    f"{task_review_base}^{{commit}}",
+                                ],
+                                check=False,
+                                capture_output=True,
+                                text=True,
+                            )
+                            if (
+                                task_base_resolved.returncode == 0
+                                and task_base_resolved.stdout.strip() != base_sha
+                            ):
+                                errors.append(
+                                    f"first commit candidate base does not match task "
+                                    f"review base in {relative}"
+                                )
+                        if previous_completed_commit:
+                            if previous_completed_commit == "self":
+                                errors.append(
+                                    f"self commit must be the last completed checkpoint "
+                                    f"in {relative}"
+                                )
+                            elif previous_completed_commit != base_sha:
+                                errors.append(
+                                    f"commit review history is not contiguous in "
+                                    f"{relative}: {checkpoint}"
+                                )
+                        candidate_is_open = commit == "pending"
+                        if (
+                            candidate_is_open
+                            and repository_head
+                            and base_sha != repository_head
+                        ):
+                            errors.append(
+                                f"current commit candidate base is not HEAD in "
+                                f"{relative}: {checkpoint}"
+                            )
+                        if commit == "self":
+                            status_result = subprocess.run(
+                                [
+                                    "git",
+                                    "-C",
+                                    str(root),
+                                    "status",
+                                    "--porcelain",
+                                    "--",
+                                    relative,
+                                ],
+                                check=False,
+                                capture_output=True,
+                                text=True,
+                            )
+                            expected_base = subprocess.run(
+                                [
+                                    "git",
+                                    "-C",
+                                    str(root),
+                                    "rev-parse",
+                                    "HEAD" if status_result.stdout else "HEAD^",
+                                ],
+                                check=False,
+                                capture_output=True,
+                                text=True,
+                            )
+                            if (
+                                expected_base.returncode != 0
+                                or expected_base.stdout.strip()
+                                != base_sha
+                            ):
+                                errors.append(
+                                    f"self commit candidate base mismatch in {relative}: "
+                                    f"{checkpoint}"
+                                )
+                            previous_completed_commit = "self"
+                        elif re.fullmatch(r"[0-9a-f]{7,40}", commit):
+                            commit_resolved = subprocess.run(
+                                [
+                                    "git",
+                                    "-C",
+                                    str(root),
+                                    "rev-parse",
+                                    "--verify",
+                                    f"{commit}^{{commit}}",
+                                ],
+                                check=False,
+                                capture_output=True,
+                                text=True,
+                            )
+                            commit_parent = subprocess.run(
+                                [
+                                    "git",
+                                    "-C",
+                                    str(root),
+                                    "rev-parse",
+                                    "--verify",
+                                    f"{commit}^",
+                                ],
+                                check=False,
+                                capture_output=True,
+                                text=True,
+                            )
+                            commit_ancestor = subprocess.run(
+                                [
+                                    "git",
+                                    "-C",
+                                    str(root),
+                                    "merge-base",
+                                    "--is-ancestor",
+                                    commit,
+                                    "HEAD",
+                                ],
+                                check=False,
+                                capture_output=True,
+                                text=True,
+                            )
+                            if commit_resolved.returncode != 0:
+                                errors.append(
+                                    f"commit review reference does not resolve in "
+                                    f"{relative}: {checkpoint}"
+                                )
+                            elif (
+                                commit_parent.returncode != 0
+                                or commit_parent.stdout.strip() != base_sha
+                            ):
+                                errors.append(
+                                    f"commit review base does not match commit parent in "
+                                    f"{relative}: {checkpoint}"
+                                )
+                            elif commit_ancestor.returncode != 0:
+                                errors.append(
+                                    f"reviewed commit is not an ancestor of HEAD in "
+                                    f"{relative}: {checkpoint}"
+                                )
+                            else:
+                                previous_completed_commit = (
+                                    commit_resolved.stdout.strip()
+                                )
+                if self_commits > 1:
+                    errors.append(f"multiple self commit references in {relative}")
+                if (
+                    self_commit_index is not None
+                    and self_commit_index != last_nonfuture_index
+                ):
+                    errors.append(
+                        f"self commit must be the last completed checkpoint in {relative}"
+                    )
+                if status == "done" and incomplete_commit_reviews:
+                    errors.append(f"done task has incomplete commit reviews: {relative}")
             template_role_match = re.search(
                 r"^\| Template role \| (project|maintenance) \|$",
                 task_text,
@@ -341,6 +654,175 @@ def main() -> int:
                 elif status in {"in_progress", "in_review", "done"} and approval != "approved":
                     errors.append(f"active task lacks approved plan: {relative}")
             if status in {"in_progress", "in_review", "done"}:
+                review_base_match = re.search(
+                    r"^\| Review base \| `?([^`|]+)`? \|$",
+                    task_text,
+                    re.MULTILINE,
+                )
+                review_head_match = re.search(
+                    r"^\| Review head \| `?([^`|]+)`? \|$",
+                    task_text,
+                    re.MULTILINE,
+                )
+                review_base = (
+                    review_base_match.group(1).strip()
+                    if review_base_match
+                    else ""
+                )
+                review_head = (
+                    review_head_match.group(1).strip()
+                    if review_head_match
+                    else ""
+                )
+                independent_contract = section(
+                    task_text, "## Independent review", "## Owner review"
+                )
+                legacy_review = legacy_review_range_allowed(
+                    task_id, status, review_base, review_head
+                )
+                if legacy_review:
+                    if not re.search(
+                        r"^- Review range: legacy-unrecorded — ",
+                        independent_contract,
+                        re.MULTILINE,
+                    ):
+                        errors.append(f"legacy task lacks review range note: {relative}")
+                elif not review_base or review_base.lower() == "pending":
+                    errors.append(f"active task lacks review base: {relative}")
+                elif not re.fullmatch(r"[0-9a-f]{7,40}", review_base):
+                    errors.append(f"invalid review base in {relative}: {review_base}")
+                else:
+                    if (root / ".git").exists():
+                        resolved = subprocess.run(
+                            [
+                                "git",
+                                "-C",
+                                str(root),
+                                "rev-parse",
+                                "--verify",
+                                f"{review_base}^{{commit}}",
+                            ],
+                            check=False,
+                            capture_output=True,
+                            text=True,
+                        )
+                        if resolved.returncode != 0:
+                            errors.append(
+                                f"review base does not resolve to a commit in {relative}: "
+                                f"{review_base}"
+                            )
+                        ancestor = subprocess.run(
+                            [
+                                "git",
+                                "-C",
+                                str(root),
+                                "merge-base",
+                                "--is-ancestor",
+                                review_base,
+                                "HEAD",
+                            ],
+                            check=False,
+                            capture_output=True,
+                            text=True,
+                        )
+                        if resolved.returncode == 0 and ancestor.returncode != 0:
+                            errors.append(
+                                f"review base is not an ancestor of HEAD in {relative}: "
+                                f"{review_base}"
+                            )
+                    if status == "in_progress":
+                        if review_head.lower() != "pending":
+                            errors.append(
+                                f"in-progress task has premature review head: {relative}"
+                            )
+                        if not re.search(
+                            r"^- Review range: pending$",
+                            independent_contract,
+                            re.MULTILINE,
+                        ):
+                            errors.append(
+                                f"in-progress task review range is not pending: {relative}"
+                            )
+                    elif not review_head or review_head.lower() == "pending":
+                        errors.append(f"reviewed task lacks review head: {relative}")
+                    elif review_head != "self" and not re.fullmatch(
+                        r"[0-9a-f]{7,40}", review_head
+                    ):
+                        errors.append(
+                            f"invalid review head in {relative}: {review_head}"
+                        )
+                    else:
+                        if (root / ".git").exists() and review_head != "self":
+                            head_resolved = subprocess.run(
+                                [
+                                    "git",
+                                    "-C",
+                                    str(root),
+                                    "rev-parse",
+                                    "--verify",
+                                    f"{review_head}^{{commit}}",
+                                ],
+                                check=False,
+                                capture_output=True,
+                                text=True,
+                            )
+                            base_to_head = subprocess.run(
+                                [
+                                    "git",
+                                    "-C",
+                                    str(root),
+                                    "merge-base",
+                                    "--is-ancestor",
+                                    review_base,
+                                    review_head,
+                                ],
+                                check=False,
+                                capture_output=True,
+                                text=True,
+                            )
+                            if head_resolved.returncode != 0:
+                                errors.append(
+                                    f"review head does not resolve to a commit in {relative}: "
+                                    f"{review_head}"
+                                )
+                            elif base_to_head.returncode != 0:
+                                errors.append(
+                                    f"review base is not an ancestor of review head in "
+                                    f"{relative}: {review_base}..{review_head}"
+                                )
+                            else:
+                                current_head = subprocess.run(
+                                    ["git", "-C", str(root), "rev-parse", "HEAD"],
+                                    check=False,
+                                    capture_output=True,
+                                    text=True,
+                                )
+                                if (
+                                    current_head.returncode == 0
+                                    and current_head.stdout.strip()
+                                    != head_resolved.stdout.strip()
+                                ):
+                                    errors.append(
+                                        f"review head is stale in {relative}: "
+                                        f"review={review_head}, current=HEAD"
+                                    )
+                        range_match = re.search(
+                            r"^- Review range: `([0-9a-f]{7,40})\.\."
+                            r"([0-9a-f]{7,40}|self)` \+ remaining uncommitted diff$",
+                            independent_contract,
+                            re.MULTILINE,
+                        )
+                        if not range_match:
+                            errors.append(f"reviewed task lacks review range: {relative}")
+                        elif (
+                            range_match.group(1) != review_base
+                            or range_match.group(2) != review_head
+                        ):
+                            errors.append(
+                                f"review range mismatch in {relative}: "
+                                f"metadata={review_base}..{review_head}, "
+                                f"range={range_match.group(1)}..{range_match.group(2)}"
+                            )
                 approval_gate = section(
                     task_text, "## Approval gate", "## Acceptance criteria"
                 )

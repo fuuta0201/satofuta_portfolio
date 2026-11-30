@@ -1,11 +1,10 @@
-# global optionや代表的なwrapperによる迂回を減らすため、該当CLI全体をreview対象にする。
-# execpolicyだけで任意の子processを完全には捕捉できないため、これは補助防御である。
-# 通常操作はconfigのauto_reviewが処理し、人の明示承認が必要な外部操作は
-# AGENTS.mdとtask gateでtool call前に停止する。
+# 承認済みplan内の実装、dependency導入、検証、独立reviewは継続するが、commitはowner approval後にだけ実行する。
+# global option、absolute path、wrapperによる回避を減らすため、Gitとpackage managerはCLI全体をreview対象にする。
+# Codex preflightのhost executable resolutionにより、Homebrewやfnmの可変absolute pathもbasename ruleへ正規化する。
 prefix_rule(
-    pattern = ["git"],
+    pattern = [["git", "/usr/bin/git"]],
     decision = "prompt",
-    justification = "Gitは履歴・index・remoteへ影響できるため、すべての呼び出しをreviewする",
+    justification = "Git操作はauto reviewでplan scopeとremote／履歴／worktreeへの影響を判定する",
 )
 
 prefix_rule(
@@ -23,7 +22,7 @@ prefix_rule(
 prefix_rule(
     pattern = [["npm", "npx", "pnpm", "pnpx", "yarn", "bun", "bunx"]],
     decision = "prompt",
-    justification = "package managerはinstall script・network・publishを実行できるためreviewする",
+    justification = "package操作はauto reviewでplan scope、install script、network、publishへの影響を判定する",
 )
 
 prefix_rule(

@@ -1,6 +1,6 @@
 # Futa Sato Portfolio Renewal — Project Control Document
 
-最終更新: 2026-11-22
+最終更新: 2026-11-29
 
 この文書は背景、仕様、設計、phase、意思決定、未解決事項、現在地、task索引の正本です。taskごとの計画と証拠は `docs/tasks/` が所有します。未確認情報は仮説、未決定、要確認として管理します。
 
@@ -11,11 +11,11 @@
 | プロジェクト名 | Futa Sato Portfolio Renewal |
 | 種別 | website |
 | 現在フェーズ | `P4` foundation／implementation |
-| 実行中タスク | なし |
+| 実行中タスク | `T-005`（in_progress） |
 | 次のreadyタスク | なし |
 | blocker | なし |
-| 最終検証 | 2026-11-22: T-003の独立reviewとowner final reviewが完了。owner撮り直しのmobile capture 2枚を寸法・内容確認 |
-| 次に行うこと | application foundation taskのplanを作成してownerへ提示する |
+| 最終検証 | 2026-11-29: commit前owner reviewを必須化するharness validator 36件、project mode、Python compile、exec policy contractが成功 |
+| 次に行うこと | T-005のworkflow policy commit候補を独立reviewし、owner review後にcommitする |
 
 ## 1. Background and problem
 
@@ -139,11 +139,11 @@ K-001、K-002、K-005は、実装に関与していないWeb engineer 3名を対
 | HR-001 | 正本の責務を一元化する | project context／spec／task索引は `docs/PROJECT.md`、task詳細／証拠は `docs/tasks/` が所有する |
 | HR-002 | 常時規約と反復手順を分離する | `AGENTS.md`が短い入口、`.agents/skills/`が必要時に読む工程を所有する |
 | HR-003 | 仕様駆動で進行する | 全実装taskが仕様ID、scope、plan、承認、受け入れ条件、検証、review分類を持つ |
-| HR-004 | 独立reviewを必須化する | 実装会話を継承しないreviewerが完了前の未commit差分を確認する |
-| HR-005 | owner reviewを判断領域に限定する | 自動testで保証した挙動はowner reviewを省略でき、visual・content・business・release判断は残す |
+| HR-004 | 独立reviewを必須化する | 各commit前に実装会話を継承しないreviewerが現在のHEADとcommit候補の未commit差分を確認し、task完了前にはtask開始baseから最終HEADまでの変更全体も確認する |
+| HR-005 | commit前にowner reviewを必須化する | 各commit候補で変更／作成／削除fileと目的、検証、独立review、commit予定message、影響を提示し、ownerの明示的なOK後にだけcommitする |
 | HR-006 | 技術選定を固定しない | framework、hosting、CMS、test製品を要件から選定する |
 | HR-007 | projectを検証できる | validatorがplaceholder、未登録文書、索引不整合を検出する |
-| HR-008 | Plan承認後に自動実装する | 書き込み前にplan approvalを必須とし、承認scope内は実装・検証・独立reviewまで進める |
+| HR-008 | Plan承認後にcommit候補まで自動実装する | 書き込み前にplan approvalを必須とし、承認scope内は計画した1 commit分のdependency導入、実装、検証、独立reviewまで追加承認なく進める。commitと次の単位への着手はowner approvalを待つ |
 | HR-009 | taskをdocs配下へ集約する | task正本、雛形、運用説明を `docs/tasks/` に置く |
 | HR-010 | 成果物の言語とcommentを統一する | commit、code comment、PR、documentationは日本語とし、commentは必要なwhyだけを書く |
 | HR-011 | PR作成手順を再利用可能にする | PR Skillが概要、commit単位の実装、test、review観点を日本語で生成する |
@@ -436,12 +436,12 @@ Cloudflareは100% deployとrollbackでも数秒の伝播中にHTMLとassetのver
 | P1 | product discovery | users、journeys、content、移行対象、成功条件のowner承認 | done |
 | P2 | technology／architecture | design要件に基づくstack、hosting、boundaries、spikeの承認 | done |
 | P3 | experience／design system | IA、visual direction、motion／interaction、component contractの承認 | done |
-| P4 | foundation／implementation | development、tests、previewとvertical slicesの成立 | planned |
+| P4 | foundation／implementation | development、tests、previewとvertical slicesの成立 | ready |
 | P5 | system verification／release | 品質gate、rollback、owner release承認 | planned |
 
 ### 12.2 Dependency order
 
-`T-001` → `T-002` → `T-004`（experience design）→ `T-003`（technology再開）→ foundation → implementation → release
+`T-001` → `T-002` → `T-004`（experience design）→ `T-003`（technology再開）→ `T-005`（application foundation）→ implementation → release
 
 ### 12.3 Tasks
 
@@ -451,6 +451,7 @@ Cloudflareは100% deployとrollbackでも数秒の伝播中にHTMLとassetのver
 | T-002 | P1 | 要件と移行対象を確定する | `docs/tasks/T-002-product-discovery.md` | done | required |
 | T-003 | P2 | 技術スタックと公開基盤を選定する | `docs/tasks/T-003-technology-selection.md` | done | required |
 | T-004 | P3 | 情報設計とvisual directionを確定する | `docs/tasks/T-004-experience-design.md` | done | required |
+| T-005 | P4 | application foundationを構築する | `docs/tasks/T-005-application-foundation.md` | in_progress | required |
 
 ## 13. Decision log
 

@@ -1,6 +1,6 @@
 ---
 name: independent-change-review
-description: 実装会話を継承せず、repositoryの正本、task、未commit差分、検証証拠から変更を独立reviewする。実装後かつ完了／commit前に使用し、明示的に修正を依頼されない限りfileは変更しない。
+description: 実装会話を継承せず、repositoryの正本、commit候補の未commit差分またはtask開始baseからreview時点headまでのrange、検証証拠から変更を独立reviewする。各commit前とtask完了前に使用し、明示的に修正を依頼されない限りfileは変更しない。
 ---
 
 # 独立変更レビュー
@@ -17,7 +17,7 @@ description: 実装会話を継承せず、repositoryの正本、task、未commi
 ## Review手順
 
 1. 適用される `AGENTS.md`、`docs/PROJECT.md`、`docs/tasks/` の対象task file、taskが参照する補助資料だけを読む。
-2. `git status`、未commit差分全体、周辺code、tests、configuration、生成contractの境界を確認する。可能なら作業前からあるユーザー変更を区別する。
+2. commit前reviewではreview開始時のHEADをcandidate baseとして固定し、未commit差分全体を確認する。task完了reviewではtask fileのbase revisionからreview時点HEADまでのrange、`git status`、残存差分全体を確認する。いずれも周辺code、tests、configuration、生成contractの境界と、他のcommit候補／ユーザー変更の混入を確認する。
 3. taskのspec、acceptance criteria、non-goals、risk、plan approval、主張された検証を再構成する。
 4. 次を確認する。
    - correctnessとedge case

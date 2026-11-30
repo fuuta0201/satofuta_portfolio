@@ -26,11 +26,12 @@ description: リポジトリのPROJECT正本とtask filesを使い、Webサイ�
 
 Codex UIにPlan modeがある場合は `/plan` を利用してよい。Plan modeと `.codex/config.toml` のtool approvalは別の仕組みであり、このgateはどのsurfaceでも守る。
 
-## 承認後の自動実装
+## 承認後のcommit単位実装
 
-- 承認されたtaskのscope内では、実装、test、修正、文書更新、独立reviewまで追加の確認を挟まず継続する。
+- 承認されたtaskのscope内では、task fileに計画した次の1 commit分について、dependency導入、実装、test、修正、文書更新、独立reviewまで追加確認なしで継続する。
+- 独立reviewが通ったら、変更／作成／削除fileと各目的、検証結果、review結果、commit予定message、影響をオーナーへ提示して停止する。明示的なOK後にだけcommitし、次のcommit単位へ進む。
 - 中央索引で `in_progress` にするtaskは1件だけとする。並行作業は同じtask配下で担当範囲と統合条件を明示する。
-- scope拡張、仕様判断、資格情報、課金、破壊操作、commit、push、deploy、外部サービス変更が必要になった場合は停止して別の承認を得る。
+- scope拡張、新たなproduct／仕様判断、資格情報、課金、破壊操作、commit、push、branch／共有履歴変更、deploy、外部サービス変更が必要になった場合は停止して別の承認を得る。task plan承認をcommit承認へ読み替えない。
 - 現在の証拠が承認済み方針を否定した場合は、異なる解決策を独断で実装せずplanへ戻す。
 - planning-onlyの依頼では、承認された計画／仕様artifact以外を変更しない。
 
@@ -57,17 +58,19 @@ Codex UIにPlan modeがある場合は `/plan` を利用してよい。Plan mode
 - test成功だけでvisual quality、copy、business correctness、legal、live third-party state、release safetyを保証したことにしない。
 - 実行command、結果、revision、未実行項目、制約をtask fileへ記録する。予定を実績として書かない。
 
-## Review gate
+## Commit review gate
 
-実質的なtaskを `done` にする前に:
+計画した各commitの前に:
 
-1. repositoryで必要な機械検証を実行する。
-2. taskを `in_review` にし、証拠をtask fileへ記録する。
+1. そのcommit候補だけをworking treeに置き、必要な機械検証を実行する。
+2. 現在のHEADをcandidate baseとしてtask fileへ記録し、そのHEADと未commit差分全体をreview対象にする。
 3. 実装会話を継承しない別agent／taskを開始する。Codexのmulti-agent環境では `fork_turns: "none"` を使う。
-4. reviewerには `.agents/skills/independent-change-review/SKILL.md` を使わせ、repository指示、正本、task、未commit diffを自力で読む中立な依頼だけを渡す。意図した答え、実装理由、疑っている箇所、会話要約は渡さない。
+4. reviewerには `.agents/skills/independent-change-review/SKILL.md` を使わせ、repository指示、正本、task、現在のHEAD、未commit差分を自力で読む中立な依頼だけを渡す。意図した答え、実装理由、疑っている箇所、会話要約は渡さない。
 5. 指摘を評価し、妥当な問題を修正して該当testを再実行する。materialな修正後は再reviewする。
-6. 人の判断が必要な条件だけowner reviewを依頼する。unit／interaction testが契約を十分保証する挙動は重複したowner reviewを不要とし、taskへ根拠testを記録する。
-7. 文書、証拠、独立review、必要なowner判断が揃ってから `done` にする。
+6. fileごとの変更／作成／削除目的、検証結果、独立reviewのverdictと残存risk、commit予定message、影響をオーナーへ提示する。
+7. オーナーの明示的なOK後にcommitし、task fileのcommit review記録を更新する。OKがない間は次のcommit分を実装しない。
+
+taskを`done`にする前は、task開始baseから最終HEADまでと残存差分を対象に変更全体の独立reviewも実施する。各commitのowner approvalを、visual／content／business／release等の最終判断承認へ読み替えない。
 
 self-review、lint成功、実装agent自身の再確認は独立reviewとして扱わない。reviewerは原則としてfileを変更しない。
 

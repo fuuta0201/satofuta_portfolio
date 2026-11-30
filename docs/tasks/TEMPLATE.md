@@ -7,8 +7,10 @@
 | Linked specs | {{SPEC_IDS}} |
 | Depends on | {{DEPENDENCIES}} |
 | Template role | project / maintenance |
-| Owner review | required / not_required — {{REASON}} |
+| Owner review | required — 全commit候補でowner approvalを得る |
 | Plan approval | pending |
+| Review base | pending |
+| Review head | pending / self |
 
 ## 目的
 
@@ -33,6 +35,10 @@
 
 1. {{STEP}}
 
+### Commit checkpoints
+
+1. `{{COMMIT_MESSAGE}}` — {{HUMAN_REVIEWABLE_SCOPE}}
+
 ### Expected changes
 
 - {{PATH_OR_COMPONENT}}
@@ -55,7 +61,7 @@
 - Approved by: pending
 - Approved at: pending
 - Approval covers: pending
-- Separate approval still required for: commit、push、deploy、外部サービス変更、破壊操作、scope拡張
+- Separate approval still required for: 各commit、push、deploy、外部サービス変更、破壊操作、scope拡張
 
 承認前はapplication code、test、dependency、configurationを変更しません。承認後は、このtaskで合意したscope内を追加確認なしで実装・検証・独立reviewまで進めます。
 
@@ -74,6 +80,7 @@
 ## Independent review
 
 - Reviewer context: fresh / no implementation conversation
+- Review range: pending
 - Verdict: not_run
 - 完了値: `pass` または `pass_with_non_blocking_findings`
 - Findings: pending
@@ -81,10 +88,16 @@
 
 ## Owner review
 
-- Required: yes / no
-- Reason: {{HUMAN_JUDGMENT_OR_TEST_COVERAGE}}
+- Required: yes
+- Reason: 全commit候補でfileごとの目的、検証、独立review、commit予定message、影響を確認する
 - Result: pending
-- 完了値: Requiredがyesなら `approved`、noなら `not_required`
+- 完了値: 全checkpointが承認済みなら `approved`
+
+### Commit review log
+
+| checkpoint | candidate base | independent review | owner result | commit |
+| --- | --- | --- | --- | --- |
+| `{{COMMIT_MESSAGE}}` | pending | not_run | pending | pending |
 
 ## Decisions and discoveries
 

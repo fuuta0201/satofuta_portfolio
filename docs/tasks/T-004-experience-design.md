@@ -9,6 +9,8 @@
 | Template role | project |
 | Owner review | required — 情報設計、visual、motion、ブランド表現はownerの判断が必要なため |
 | Plan approval | approved |
+| Review base | legacy-unrecorded |
+| Review head | legacy-unrecorded |
 
 ## 目的
 
@@ -115,6 +117,7 @@
 ## Independent review
 
 - Reviewer context: fresh / no implementation conversation
+- Review range: legacy-unrecorded — immutable range導入前にreview済みのため正確なcommit境界は推測しない
 - Verdict: pass
 - 完了値: `pass` または `pass_with_non_blocking_findings`
 - Findings: 初回medium 2件（mobileでGitHub profile導線消失、Worksにtechnology metadata欠落）、low 2件（responsive sourceとaltの不一致、external link件数／handoffの陳腐化）。全件修正済み。再reviewで新規findingなし。

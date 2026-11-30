@@ -1,0 +1,169 @@
+# T-005: application foundationを構築する
+
+| 項目 | 内容 |
+| --- | --- |
+| Status | in_progress |
+| Phase | P4 |
+| Linked specs | `FR-001`〜`FR-011`, `QR-001`〜`QR-006`, `X-001`〜`X-005`, `D-001`〜`D-003`, `HR-002`〜`HR-004`, `HR-007`, `HR-008`, `HR-012` |
+| Depends on | `T-003`, `T-004` |
+| Template role | project |
+| Owner review | required — 全commit候補でfile単位の目的、検証、独立review、影響をownerが確認するため |
+| Plan approval | approved |
+| Review base | `107f6e6` |
+| Review head | pending |
+
+## 目的
+
+Astro static application、schema付きcontent、native CSS、test toolchain、Cloudflare向けstatic artifactの最小vertical sliceを構築し、後続のpage実装を同じcommandと品質gateで安全に進められる状態にする。
+
+## Source context
+
+- `docs/PROJECT.md`の`FR-*`、`QR-*`、`X-*`、7〜11節、12節
+- 関連task: `T-003`、`T-004`
+
+## Scope
+
+### In scope
+
+- Node.js 26.13.1 LTS＋npmで、Astro static outputとTypeScriptのapplication skeletonを作る。
+- `/`と`/works`のroute、shared layout、JSON Content Collections schema、最小fixtureを用意し、build時validationを成立させる。
+- native CSSのlayer、design token、focus、reduced-motion、responsive image予約領域のfoundationを作る。
+- Storybook＋Astro integration＋Vitest addonで、Astro componentのrenderと1件のinteraction testを実証する。
+- Vitest、Playwright E2E 3 engine、axe、Lighthouse CI／test build限定web-vitalsの設定と代表testを用意する。
+- Cloudflare Workers Static Assetsへ渡せる`dist/`とlocal preview contractを設定する。Cloudflare account接続やdeployは行わない。
+- `npm ci`、`npm run dev`、`npm run storybook`、`npm run check`、`npm test`、`npm run test:e2e`、`npm run performance`、`npm run build`、`npm run check:all`を再現可能にする。
+- plan承認後にscope内の次の1 commit分を実装・検証・独立reviewし、owner approval後だけcommitして次へ進むrepository workflowとexec policyを整備する。
+
+### Non-goals
+
+- 承認済みprototypeの全page／全component実装、copy確定、最終visual polishは行わない。
+- React／Vue等のUI framework、Motion、SSR、API、DB、auth、session、CMS、analyticsを導入しない。
+- Cloudflare／Netlify／GitHubの外部設定変更、deploy、domain／DNS、Netlify cutoverを行わない。
+- push、PR作成を行わない。commitは各subtaskの検証・review後に、`AGENTS.md`の承認手順に従って別途実行する。
+
+## Implementation plan
+
+1. 公式資料とpackage metadataからNode engine、Astro／Vite／Storybook／Vitest／Playwrightのpeer contractを再確認し、互換するexact dependencyをlockfileへ固定する。
+2. Astro static application、route、layout、Content CollectionsのJSON schemaと最小fixtureを作り、不正contentがbuild前に失敗するtestを先に置く。
+3. CSS layer／token、semantic shell、responsive media contractを実装し、JavaScriptなしでもroute内容とnavigationを利用可能にする。
+4. Storybookで最小Astro componentをrenderし、keyboard／role／focusまたはnavigation stateの代表interactionをVitest addon＋Playwright Chromiumで実行する。
+5. unit、integration、Playwright 3 engine＋mobile＋JavaScript無効＋reduced motion、axe、Lighthouse CI／web-vitalsの最小representative testを段階的に追加する。
+6. `dist/`のstatic artifact、404／asset参照、Cloudflare Static Assets設定、通常build／rollback両方向のversion-skew対策候補をlocal artifactで検証する。
+7. standard commandをREADMEと正本へ同期し、clean installから`check:all`までの再現性を確認する。
+8. 検証証拠を記録し、会話履歴を継承しない別エージェントの独立reviewを通す。
+
+### Commit checkpoints
+
+各checkpointは対象の実装、検証、独立reviewまで自動で進める。変更fileと目的、検証、review結果、commit予定message、影響をownerへ提示し、明示的なOK後にだけcommitして次へ進む。
+
+1. `chore: commit前のreview workflowを整備` — repository規約、skill、task template、validator、T-005計画をcommit前review方式へ統一する。
+2. `chore: Astro application foundationを初期化` — exact dependency、lockfile、Astro／TypeScript／format／lint、基本command。
+3. `feat: schema付きcontentとstatic routeの基盤を追加` — Content Collections、最小fixture、`/`、`/works`、layout、native CSS foundation。
+4. `test: component interaction test基盤を追加` — Storybook、Astro integration、Vitest addon、代表story／interaction。
+5. `test: browserと品質検証の基盤を追加` — Playwright 3 engine、mobile、no-JS、reduced motion、axe、Lighthouse CI／web-vitals、static artifact検証。
+6. `docs: application foundationの検証結果を記録` — README、正本、task evidence、独立review修正、handoff。
+
+### Expected changes
+
+- `package.json`、`package-lock.json`、`.node-version`
+- Astro、TypeScript、ESLint、Prettier、Storybook、Vitest、Playwright、Lighthouse CI、Cloudflare static artifact用configuration
+- `src/`、`.storybook/`、`tests/`、`public/`のfoundation files
+- `README.md`
+- `AGENTS.md`、`.agents/skills/app-development-harness/SKILL.md`、`.agents/skills/independent-change-review/SKILL.md`
+- `.codex/rules/project.rules`、`docs/tasks/TEMPLATE.md`
+- `scripts/check_harness.py`、`scripts/test_check_harness.py`
+- `docs/PROJECT.md`
+- `docs/tasks/T-005-application-foundation.md`
+
+### Red / Green / Refactor / Verify
+
+- Red: schema違反fixture、未定義route、Storybook Astro render、代表interaction、E2E journey、accessibility／performance budgetを失敗するcheckとして先に観測する。
+- Green: 各layerを成立させる最小application／configuration／testだけを追加する。
+- Refactor: command、fixture、browser setup、CSS tokenの重複を共有し、page本実装へ拡張できる境界へ整理する。
+- Verify: clean install、static／unit／interaction／integration／E2E／axe／performance／buildを個別と`check:all`で確認する。
+
+### Risks and recovery
+
+- Risk: community-maintainedのStorybook Astro integrationと最新Storybook／Vitest／Viteのpeer範囲が両立しない。
+- Recovery / rollback: application本体とtest harnessを分離し、互換する最新範囲へversionを固定する。成立しない場合は変更をcommitせず、実測した競合と代替案をtaskへ戻してscope変更のowner承認を求める。
+- Risk: 3 engine、Storybook browser test、Lighthouseを含む`check:all`がlocal／CIで過度に重くなる。
+- Recovery / rollback: 品質layerは省略せず、fast checkとfull checkのscriptを分け、release gateではfull checkを維持する。
+- Risk: Cloudflareのversion skewをlocal static artifactだけでは完全に再現できない。
+- Recovery / rollback: foundationではasset 404を防ぐartifact contractを検証し、実Preview／rollback rehearsalは外部接続承認後のrelease taskへ明示的に引き継ぐ。
+
+## Approval gate
+
+- Plan presented: yes
+- Approved by: owner
+- Approved at: 2026-11-26
+- Approval covers: 上記scope内のapplication、configuration、test、documentation、repository workflow／exec policyについて、計画した次の1 commit分の実装・検証・独立review
+- Separate approval still required for: 各local commit、push、branch／共有履歴変更、deploy、外部サービス変更、資格情報、破壊操作、課金、scope拡張
+
+承認前はapplication code、test、dependency、configurationを変更しません。承認後は次のcheckpointのdependency導入、実装、検証、独立reviewまで追加確認なしで進め、owner approvalを待ってからcommitします。
+
+## Acceptance criteria
+
+- [ ] Node.js 26.13.1 LTSで`npm ci`から全commandを再現でき、exact dependencyとlockfileのpeer／engine contractが検証される。
+- [ ] Astroが`/`と`/works`をstatic生成し、JavaScript無効でも最小contentとnavigationを利用できる。
+- [ ] JSON Content Collections schemaが必須field、order、ID、link、media metadataをbuild時に検証し、UIから分離される。
+- [ ] native CSS foundationがtoken、layer、focus、reduced motion、responsive mediaのlayout reservationを持つ。
+- [ ] StorybookでAstro componentをrenderでき、少なくとも1件のinteraction testがVitest addon＋Playwright Chromiumで成功する。
+- [ ] unit、3 engine E2E、mobile、JavaScript無効、reduced motion、axe、performanceの代表testがstandard commandから成功する。
+- [ ] `dist/`がserver runtimeなしのstatic artifactで、Cloudflare Static Assetsへ渡せる設定とlocal preview／asset contractを持つ。
+- [ ] task開始base `107f6e6`からのcommit rangeと残存差分を合わせた変更全体が独立reviewを通過し、正本とREADMEが実装結果に同期する。
+
+## Verification
+
+| command / review | result | evidence / limitations |
+| --- | --- | --- |
+| official documentation／package contract review | not_run | dependency導入前に実施 |
+| exec policy contract review | pass | 2026-11-29: `codex execpolicy check --resolve-host-executables`で`git`、`/usr/bin/git`、`npm`が`prompt`となることを確認。tool approvalは補助境界であり、commit前owner approvalはrepository workflowで必須化 |
+| workflow policy independent review | pass | 2026-11-29: 初回medium 3件、再reviewのmedium 1件、再々reviewのlow 2件をすべて修正。最終再reviewはfindingなしで`pass` |
+| `npm ci` | not_run | plan承認済み。exact package contract確認と初期化後に実施 |
+| `npm run check` | not_run | format、lint、Astro／TypeScript、content schema |
+| `npm test` | not_run | unit＋Storybook interaction |
+| `npm run test:e2e` | not_run | Chromium／Firefox／WebKit、mobile、JavaScript無効、reduced motion、axe |
+| `npm run performance` | not_run | Lighthouse CI＋test build限定web-vitals |
+| `npm run build` | not_run | static `dist/`とasset contract |
+| `npm run check:all` | not_run | integrated foundation gate |
+| `python3 scripts/check_harness.py --mode project` | pass | 2026-11-29: project mode成功。`python3 -m unittest scripts/test_check_harness.py`はowner review、checkpoint順序、done gate、stale review head、candidate base＝HEAD、履歴連鎖、commit ancestry、`self`位置と正常連鎖を含む36件成功。Python compileと`git diff --check`も成功 |
+| independent review | not_run | 実装と検証後にfresh contextで実施 |
+
+## Independent review
+
+- Reviewer context: fresh / no implementation conversation
+- Review range: pending
+- Verdict: not_run
+- 完了値: `pass` または `pass_with_non_blocking_findings`
+- Findings: pending
+- Re-review: pending
+
+## Owner review
+
+- Required: yes
+- Reason: 全commit候補でfileごとの目的、検証、独立review、commit予定message、影響を確認する。
+- Result: pending
+- 完了値: 全checkpointが承認済みなら`approved`
+
+### Commit review log
+
+| checkpoint | candidate base | independent review | owner result | commit |
+| --- | --- | --- | --- | --- |
+| `chore: commit前のreview workflowを整備` | `107f6e6` | pass | approved | self |
+| `chore: Astro application foundationを初期化` | pending | not_run | pending | pending |
+| `feat: schema付きcontentとstatic routeの基盤を追加` | pending | not_run | pending | pending |
+| `test: component interaction test基盤を追加` | pending | not_run | pending | pending |
+| `test: browserと品質検証の基盤を追加` | pending | not_run | pending | pending |
+| `docs: application foundationの検証結果を記録` | pending | not_run | pending | pending |
+
+## Decisions and discoveries
+
+- dependencyのexact versionはplan承認後、導入前の公式資料／package metadata確認で固定する。
+- responsive sourceとしてFreestyleとmy-ramenのdesktop／mobile captureを使えるcontractにするが、本taskでは最終Works visualを作らない。
+
+## Handoff
+
+- Completed: T-003でstack／hosting／toolchain、T-004でroute／interaction／responsive asset contractを承認済み。
+- Remaining: workflow policy候補の検証・独立review・owner review、以降のapplication checkpoint。
+- Next action: workflow policy commit候補だけを検証・独立reviewし、owner reviewを依頼する。
+- Do not touch: production／hostingの外部設定、Netlify、domain／DNS、管理画面、DB、auth、session、CMS、analytics。

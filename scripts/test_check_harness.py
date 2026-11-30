@@ -11,10 +11,12 @@ from pathlib import Path
 
 from scripts.check_harness import (
     COMMON_REQUIRED_FILES,
+    LEGACY_REVIEW_RANGE_TASK_IDS,
     REQUIRED_HARNESS_REQUIREMENT_IDS,
     REQUIRED_HEADINGS,
     REQUIRED_PR_HEADINGS,
     REQUIRED_TASK_HEADINGS,
+    legacy_review_range_allowed,
 )
 
 
@@ -77,6 +79,26 @@ class HarnessCheckTests(unittest.TestCase):
     def test_project_mode_accepts_repository(self) -> None:
         result = self.run_check(REPOSITORY_ROOT)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_legacy_review_range_is_limited_to_migrated_tasks(self) -> None:
+        for task_id in LEGACY_REVIEW_RANGE_TASK_IDS:
+            with self.subTest(task_id=task_id):
+                self.assertTrue(
+                    legacy_review_range_allowed(
+                        task_id,
+                        "done",
+                        "legacy-unrecorded",
+                        "legacy-unrecorded",
+                    )
+                )
+        self.assertFalse(
+            legacy_review_range_allowed(
+                "T-005",
+                "done",
+                "legacy-unrecorded",
+                "legacy-unrecorded",
+            )
+        )
 
     def test_project_mode_rejects_project_placeholder(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -215,6 +237,34 @@ class HarnessCheckTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("owner review mismatch for T-002", result.stdout)
 
+    def test_active_task_must_require_owner_review(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            self.copy_project(root)
+            project = root / "docs/PROJECT.md"
+            project.write_text(
+                project.read_text(encoding="utf-8").replace(
+                    "| T-005 | P4 | application foundationを構築する | `docs/tasks/T-005-application-foundation.md` | in_progress | required |",
+                    "| T-005 | P4 | application foundationを構築する | `docs/tasks/T-005-application-foundation.md` | in_progress | not_required |",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+            task = root / "docs/tasks/T-005-application-foundation.md"
+            task.write_text(
+                task.read_text(encoding="utf-8").replace(
+                    "| Owner review | required —",
+                    "| Owner review | not_required —",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+            result = self.run_check(root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(
+                "active task must require owner review before commit", result.stdout
+            )
+
     def test_project_mode_rejects_maintenance_task(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
@@ -284,6 +334,497 @@ class HarnessCheckTests(unittest.TestCase):
                 result = self.run_check(root)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn(expected, result.stdout)
+
+    def test_active_task_requires_review_base(self) -> None:
+        mutations = (
+            (
+                "| Review base | `107f6e6` |",
+                "| Review base | pending |",
+                "active task lacks review base",
+            ),
+            (
+                "| Review base | `107f6e6` |",
+                "| Review base | `not-a-commit` |",
+                "invalid review base",
+            ),
+        )
+        for original, replacement, expected in mutations:
+            with self.subTest(replacement=replacement), tempfile.TemporaryDirectory() as temp_dir:
+                root = Path(temp_dir)
+                self.copy_project(root)
+                task = root / "docs/tasks/T-005-application-foundation.md"
+                task.write_text(
+                    task.read_text(encoding="utf-8").replace(
+                        original, replacement, 1
+                    ),
+                    encoding="utf-8",
+                )
+                result = self.run_check(root)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(expected, result.stdout)
+
+    def test_active_task_review_range_must_match_base(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            self.copy_project(root)
+            project = root / "docs/PROJECT.md"
+            project.write_text(
+                project.read_text(encoding="utf-8")
+                .replace("`T-005`（in_progress）", "`T-005`（in_review）", 1)
+                .replace(
+                    "| T-005 | P4 | application foundationを構築する | `docs/tasks/T-005-application-foundation.md` | in_progress | required |",
+                    "| T-005 | P4 | application foundationを構築する | `docs/tasks/T-005-application-foundation.md` | in_review | required |",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+            task = root / "docs/tasks/T-005-application-foundation.md"
+            task.write_text(
+                task.read_text(encoding="utf-8")
+                .replace("| Status | in_progress |", "| Status | in_review |", 1)
+                .replace("| Review head | pending |", "| Review head | `107f6e6` |", 1)
+                .replace(
+                    "- Review range: pending",
+                    "- Review range: `6beaa41..107f6e6` + remaining uncommitted diff",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+            result = self.run_check(root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("review range mismatch", result.stdout)
+
+    def test_review_head_must_match_current_head(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            self.copy_project(root)
+            subprocess.run(["git", "init"], cwd=root, check=True, capture_output=True)
+            subprocess.run(
+                ["git", "config", "user.name", "Harness Test"],
+                cwd=root,
+                check=True,
+            )
+            subprocess.run(
+                ["git", "config", "user.email", "harness@example.invalid"],
+                cwd=root,
+                check=True,
+            )
+            subprocess.run(["git", "add", "."], cwd=root, check=True)
+            subprocess.run(
+                ["git", "commit", "-m", "base"],
+                cwd=root,
+                check=True,
+                capture_output=True,
+            )
+            base = subprocess.run(
+                ["git", "rev-parse", "--short", "HEAD"],
+                cwd=root,
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+            marker = root / "review-marker.txt"
+            marker.write_text("new head\n", encoding="utf-8")
+            subprocess.run(["git", "add", marker.name], cwd=root, check=True)
+            subprocess.run(
+                ["git", "commit", "-m", "new head"],
+                cwd=root,
+                check=True,
+                capture_output=True,
+            )
+            project = root / "docs/PROJECT.md"
+            project.write_text(
+                project.read_text(encoding="utf-8")
+                .replace("`T-005`（in_progress）", "`T-005`（in_review）", 1)
+                .replace(
+                    "| T-005 | P4 | application foundationを構築する | `docs/tasks/T-005-application-foundation.md` | in_progress | required |",
+                    "| T-005 | P4 | application foundationを構築する | `docs/tasks/T-005-application-foundation.md` | in_review | required |",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+            task = root / "docs/tasks/T-005-application-foundation.md"
+            task.write_text(
+                task.read_text(encoding="utf-8")
+                .replace("| Status | in_progress |", "| Status | in_review |", 1)
+                .replace("`107f6e6`", f"`{base}`")
+                .replace("| Review head | pending |", f"| Review head | `{base}` |", 1)
+                .replace(
+                    "- Review range: pending",
+                    f"- Review range: `{base}..{base}` + remaining uncommitted diff",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+            result = self.run_check(root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("review head is stale", result.stdout)
+
+    def test_commit_review_log_must_follow_checkpoint_order(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            self.copy_project(root)
+            task = root / "docs/tasks/T-005-application-foundation.md"
+            task.write_text(
+                task.read_text(encoding="utf-8").replace(
+                    "| `chore: Astro application foundationを初期化` | pending | not_run | pending | pending |",
+                    "| `chore: Astro application foundationを初期化` | `107f6e6` | not_run | pending | pending |",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+            result = self.run_check(root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("commit review checkpoints are out of order", result.stdout)
+
+    def test_current_commit_candidate_base_must_be_head(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            self.copy_project(root)
+            subprocess.run(["git", "init"], cwd=root, check=True, capture_output=True)
+            subprocess.run(
+                ["git", "config", "user.name", "Harness Test"], cwd=root, check=True
+            )
+            subprocess.run(
+                ["git", "config", "user.email", "harness@example.invalid"],
+                cwd=root,
+                check=True,
+            )
+            subprocess.run(["git", "add", "."], cwd=root, check=True)
+            subprocess.run(
+                ["git", "commit", "-m", "base"],
+                cwd=root,
+                check=True,
+                capture_output=True,
+            )
+            base = subprocess.run(
+                ["git", "rev-parse", "--short", "HEAD"],
+                cwd=root,
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+            marker = root / "candidate-marker.txt"
+            marker.write_text("head\n", encoding="utf-8")
+            subprocess.run(["git", "add", marker.name], cwd=root, check=True)
+            subprocess.run(
+                ["git", "commit", "-m", "head"],
+                cwd=root,
+                check=True,
+                capture_output=True,
+            )
+            task = root / "docs/tasks/T-005-application-foundation.md"
+            task.write_text(
+                task.read_text(encoding="utf-8").replace("`107f6e6`", f"`{base}`"),
+                encoding="utf-8",
+            )
+            result = self.run_check(root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("current commit candidate base is not HEAD", result.stdout)
+
+    def test_commit_review_history_must_be_contiguous(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            self.copy_project(root)
+            subprocess.run(["git", "init"], cwd=root, check=True, capture_output=True)
+            subprocess.run(
+                ["git", "config", "user.name", "Harness Test"], cwd=root, check=True
+            )
+            subprocess.run(
+                ["git", "config", "user.email", "harness@example.invalid"],
+                cwd=root,
+                check=True,
+            )
+            subprocess.run(["git", "add", "."], cwd=root, check=True)
+            subprocess.run(
+                ["git", "commit", "-m", "base"],
+                cwd=root,
+                check=True,
+                capture_output=True,
+            )
+            base = subprocess.run(
+                ["git", "rev-parse", "--short", "HEAD"],
+                cwd=root,
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+            first_marker = root / "first.txt"
+            first_marker.write_text("first\n", encoding="utf-8")
+            subprocess.run(["git", "add", first_marker.name], cwd=root, check=True)
+            subprocess.run(
+                ["git", "commit", "-m", "first"],
+                cwd=root,
+                check=True,
+                capture_output=True,
+            )
+            first = subprocess.run(
+                ["git", "rev-parse", "--short", "HEAD"],
+                cwd=root,
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+            second_marker = root / "second.txt"
+            second_marker.write_text("second\n", encoding="utf-8")
+            subprocess.run(["git", "add", second_marker.name], cwd=root, check=True)
+            subprocess.run(
+                ["git", "commit", "-m", "second"],
+                cwd=root,
+                check=True,
+                capture_output=True,
+            )
+            head = subprocess.run(
+                ["git", "rev-parse", "--short", "HEAD"],
+                cwd=root,
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+            task = root / "docs/tasks/T-005-application-foundation.md"
+            task.write_text(
+                task.read_text(encoding="utf-8")
+                .replace("`107f6e6`", f"`{base}`")
+                .replace(
+                    f"| `chore: commit前のreview workflowを整備` | `{base}` | not_run | pending | pending |",
+                    f"| `chore: commit前のreview workflowを整備` | `{base}` | pass | approved | `{first}` |",
+                    1,
+                )
+                .replace(
+                    "| `chore: Astro application foundationを初期化` | pending | not_run | pending | pending |",
+                    f"| `chore: Astro application foundationを初期化` | `{head}` | not_run | pending | pending |",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+            result = self.run_check(root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("commit review history is not contiguous", result.stdout)
+
+    def test_reviewed_commit_must_be_ancestor_of_head(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            self.copy_project(root)
+            subprocess.run(["git", "init"], cwd=root, check=True, capture_output=True)
+            subprocess.run(
+                ["git", "config", "user.name", "Harness Test"], cwd=root, check=True
+            )
+            subprocess.run(
+                ["git", "config", "user.email", "harness@example.invalid"],
+                cwd=root,
+                check=True,
+            )
+            subprocess.run(["git", "add", "."], cwd=root, check=True)
+            subprocess.run(
+                ["git", "commit", "-m", "base"],
+                cwd=root,
+                check=True,
+                capture_output=True,
+            )
+            base = subprocess.run(
+                ["git", "rev-parse", "--short", "HEAD"],
+                cwd=root,
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+            tree = subprocess.run(
+                ["git", "write-tree"],
+                cwd=root,
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+            side_commit = subprocess.run(
+                ["git", "commit-tree", tree, "-p", base, "-m", "side"],
+                cwd=root,
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()[:7]
+            marker = root / "main.txt"
+            marker.write_text("main\n", encoding="utf-8")
+            subprocess.run(["git", "add", marker.name], cwd=root, check=True)
+            subprocess.run(
+                ["git", "commit", "-m", "main"],
+                cwd=root,
+                check=True,
+                capture_output=True,
+            )
+            task = root / "docs/tasks/T-005-application-foundation.md"
+            task.write_text(
+                task.read_text(encoding="utf-8")
+                .replace("`107f6e6`", f"`{base}`")
+                .replace(
+                    f"| `chore: commit前のreview workflowを整備` | `{base}` | not_run | pending | pending |",
+                    f"| `chore: commit前のreview workflowを整備` | `{base}` | pass | approved | `{side_commit}` |",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+            result = self.run_check(root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("reviewed commit is not an ancestor of HEAD", result.stdout)
+
+    def test_contiguous_commit_review_history_is_accepted(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            self.copy_project(root)
+            subprocess.run(["git", "init"], cwd=root, check=True, capture_output=True)
+            subprocess.run(
+                ["git", "config", "user.name", "Harness Test"], cwd=root, check=True
+            )
+            subprocess.run(
+                ["git", "config", "user.email", "harness@example.invalid"],
+                cwd=root,
+                check=True,
+            )
+            subprocess.run(["git", "add", "."], cwd=root, check=True)
+            subprocess.run(
+                ["git", "commit", "-m", "base"],
+                cwd=root,
+                check=True,
+                capture_output=True,
+            )
+            base = subprocess.run(
+                ["git", "rev-parse", "--short", "HEAD"],
+                cwd=root,
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+            marker = root / "first.txt"
+            marker.write_text("first\n", encoding="utf-8")
+            subprocess.run(["git", "add", marker.name], cwd=root, check=True)
+            subprocess.run(
+                ["git", "commit", "-m", "first"],
+                cwd=root,
+                check=True,
+                capture_output=True,
+            )
+            first = subprocess.run(
+                ["git", "rev-parse", "--short", "HEAD"],
+                cwd=root,
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+            task = root / "docs/tasks/T-005-application-foundation.md"
+            task.write_text(
+                task.read_text(encoding="utf-8")
+                .replace("`107f6e6`", f"`{base}`")
+                .replace(
+                    f"| `chore: commit前のreview workflowを整備` | `{base}` | not_run | pending | pending |",
+                    f"| `chore: commit前のreview workflowを整備` | `{base}` | pass | approved | `{first}` |",
+                    1,
+                )
+                .replace(
+                    "| `chore: Astro application foundationを初期化` | pending | not_run | pending | pending |",
+                    f"| `chore: Astro application foundationを初期化` | `{first}` | not_run | pending | pending |",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+            result = self.run_check(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_self_commit_must_be_last_completed_checkpoint(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            self.copy_project(root)
+            task = root / "docs/tasks/T-005-application-foundation.md"
+            task.write_text(
+                task.read_text(encoding="utf-8")
+                .replace(
+                    "| `chore: commit前のreview workflowを整備` | `107f6e6` | not_run | pending | pending |",
+                    "| `chore: commit前のreview workflowを整備` | `107f6e6` | pass | approved | self |",
+                    1,
+                )
+                .replace(
+                    "| `chore: Astro application foundationを初期化` | pending | not_run | pending | pending |",
+                    "| `chore: Astro application foundationを初期化` | `107f6e6` | not_run | pending | pending |",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+            result = self.run_check(root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("self commit must be the last completed checkpoint", result.stdout)
+
+    def test_done_task_requires_all_commit_reviews(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            self.copy_project(root)
+            project = root / "docs/PROJECT.md"
+            project.write_text(
+                project.read_text(encoding="utf-8")
+                .replace("`T-005`（in_progress）", "`T-005`（done）", 1)
+                .replace(
+                    "| T-005 | P4 | application foundationを構築する | `docs/tasks/T-005-application-foundation.md` | in_progress | required |",
+                    "| T-005 | P4 | application foundationを構築する | `docs/tasks/T-005-application-foundation.md` | done | required |",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+            task = root / "docs/tasks/T-005-application-foundation.md"
+            task.write_text(
+                task.read_text(encoding="utf-8").replace(
+                    "| Status | in_progress |", "| Status | done |", 1
+                ),
+                encoding="utf-8",
+            )
+            result = self.run_check(root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("done task has incomplete commit reviews", result.stdout)
+
+    def test_review_base_must_be_ancestor_of_head(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            self.copy_project(root)
+            subprocess.run(["git", "init"], cwd=root, check=True, capture_output=True)
+            subprocess.run(
+                ["git", "config", "user.name", "Harness Test"],
+                cwd=root,
+                check=True,
+            )
+            subprocess.run(
+                ["git", "config", "user.email", "harness@example.invalid"],
+                cwd=root,
+                check=True,
+            )
+            subprocess.run(["git", "add", "."], cwd=root, check=True)
+            subprocess.run(
+                ["git", "commit", "-m", "main"],
+                cwd=root,
+                check=True,
+                capture_output=True,
+            )
+            tree = subprocess.run(
+                ["git", "write-tree"],
+                cwd=root,
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+            unrelated = subprocess.run(
+                ["git", "commit-tree", tree, "-m", "unrelated"],
+                cwd=root,
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+            task = root / "docs/tasks/T-005-application-foundation.md"
+            task.write_text(
+                task.read_text(encoding="utf-8").replace(
+                    "| Review base | `107f6e6` |",
+                    f"| Review base | `{unrelated}` |",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+            result = self.run_check(root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("review base is not an ancestor of HEAD", result.stdout)
 
     def test_current_snapshot_status_must_match_ledger_when_task_is_listed(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

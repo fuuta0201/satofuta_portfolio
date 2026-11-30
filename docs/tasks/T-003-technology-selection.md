@@ -9,6 +9,8 @@
 | Template role | project |
 | Owner review | required — stack、hosting、運用負荷、学習価値のtrade-offを確定するため |
 | Plan approval | approved |
+| Review base | legacy-unrecorded |
+| Review head | legacy-unrecorded |
 
 ## 目的
 
@@ -160,6 +162,7 @@
 ## Independent review
 
 - Reviewer context: fresh / no implementation conversation
+- Review range: legacy-unrecorded — immutable range導入前にreview済みのため正確なcommit境界は推測しない
 - Verdict: pass
 - 完了値: `pass` または `pass_with_non_blocking_findings`
 - Findings: 初回reviewは`changes_required`。medium 2件（Astroのclient island表現とUI frameworkなし境界の矛盾、現行Netlify URLのcutover契約不足）、low 1件（foundation前に`npm ci`が利用可能と読めるREADME）を修正。

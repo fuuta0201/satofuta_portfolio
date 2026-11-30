@@ -9,6 +9,8 @@
 | Template role | project |
 | Owner review | required — 旧applicationの撤去、刷新scope、既知の背景を確認するため |
 | Plan approval | approved |
+| Review base | legacy-unrecorded |
+| Review head | legacy-unrecorded |
 
 ## 目的
 
@@ -106,6 +108,7 @@
 ## Independent review
 
 - Reviewer context: fresh / no implementation conversation
+- Review range: legacy-unrecorded — immutable range導入前にreview済みのため正確なcommit境界は推測しない
 - Verdict: pass
 - Findings: 初回のtest fixture依存、owner review混同、done gate不足、snapshot status依存を順次修正。最終reviewはfindingなし。
 - Re-review: 2026-11-18 pass。T-001をdoneへ移行したfixtureでも22 tests成功を確認。

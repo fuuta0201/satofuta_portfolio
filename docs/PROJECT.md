@@ -14,8 +14,8 @@
 | 実行中タスク | `T-005`（in_progress） |
 | 次のreadyタスク | なし |
 | blocker | なし |
-| 最終検証 | 2026-12-01: T-005のschema付きcontent、`/`、`/works`、native CSS foundationをNode.js 26.13.1でcheck／static buildし、client scriptなしのHTMLを確認 |
-| 次に行うこと | schema付きcontentとstatic route commit候補をowner reviewし、承認後にcommitする |
+| 最終検証 | 2026-12-01: T-005のStorybookでAstro `SiteHeader`をbuildし、Chromium interaction testでcurrent state、external link、Tab focus順を確認 |
+| 次に行うこと | owner指摘を修正したcomponent interaction test commit候補をowner再reviewし、承認後にcommitする |
 
 ## 1. Background and problem
 

@@ -121,15 +121,18 @@ Astro static application、schema付きcontent、native CSS、test toolchain、C
 | workflow policy independent review | pass | 2026-11-29: 初回medium 3件、再reviewのmedium 1件、再々reviewのlow 2件をすべて修正。最終再reviewはfindingなしで`pass` |
 | application foundation independent review | pass | 2026-12-01: `.astro/types.d.ts`の生成前errorをoptional wildcardと`env.d.ts`で修正。生成前後の型解決を確認し、再reviewはfindingなしで`pass` |
 | `npm ci` | pass | 2026-11-30: Node.js 26.13.1でlockfileから832 packagesをclean installし、`npm audit` 0 vulnerabilities |
-| `npm run check` | partial | 2026-12-01: schema付きcontent、2 route、layout、CSS foundation、content contract unit testを含むPrettier、ESLint、`astro check`が14 files、0 errors／0 warnings／0 hintsで成功。Storybook layer追加後に再実行する |
+| `npm run check` | partial | 2026-12-01: Prettier、ESLint、`astro check` 16 files、Storybook config専用TypeScript checkが成功。browser品質layer追加後に再実行する |
 | `npm run test:unit` | pass | 2026-12-01: HTTPS link、Worksのexact ID／order／media kind、画像file／寸法、profileと公開GitHub linkのcontent contract 4件が成功 |
-| `npm test` | not_run | unit＋Storybook interaction。Storybook layer追加後に実行する |
+| `npm test` | pass | 2026-12-01: content contract unit 4件と、Astro `SiteHeader` storyのChromium interaction 1件（current state、external link contract、Tab focus順）が成功。browser serverのlistenが必要なためsandbox外で実行 |
+| `npm run build:storybook` | pass | 2026-12-01: `foundation-siteheader--works-current`をindexと`astro-prerendered-stories.json`へ生成。終了処理時にcommunity Astro framework由来の`transport was disconnected`がerror levelで出るがexit 0でbuild artifactは生成済み |
+| `npm audit` | pass | 2026-12-01: ESLint経由の`cross-spawn@7.0.6`に追加されたcritical advisoryを許容範囲内の7.1.2へ更新し、835 packagesで0 vulnerabilities |
 | `npm run test:e2e` | not_run | Chromium／Firefox／WebKit、mobile、JavaScript無効、reduced motion、axe |
 | `npm run performance` | not_run | Lighthouse CI＋test build限定web-vitals |
 | `npm run build` | partial | 2026-12-01: `/`と`/works`の2 pageをstatic生成。両HTMLにclient scriptがなく、desktop／mobileのresponsive mediaが含まれることを確認。artifact verifier追加後に再実行する |
 | `npm run check:all` | not_run | integrated foundation gate |
 | `python3 scripts/check_harness.py --mode project` | pass | 2026-11-29: project mode成功。`python3 -m unittest scripts/test_check_harness.py`はowner review、checkpoint順序、done gate、stale review head、candidate base＝HEAD、履歴連鎖、commit ancestry、`self`位置と正常連鎖を含む36件成功。Python compileと`git diff --check`も成功 |
 | content／static route independent review | pass | 2026-12-01: 初回と再reviewの全指摘（contrast、mobile比率、content contract、HTTPS、公開状態／media purpose、固定表示順、profile全件検証、`.astro/`除外、gutter／favicon token）を修正。再々reviewはfindingなし |
+| component interaction independent review | pass | 2026-12-01: 初回review後、ownerが`Preview`型と`parameters`の不一致を発見。`definePreview()`と専用TypeScript checkへ修正し、再reviewはfindingなし |
 | independent review | not_run | 実装と検証後にfresh contextで実施 |
 
 ## Independent review
@@ -154,8 +157,8 @@ Astro static application、schema付きcontent、native CSS、test toolchain、C
 | --- | --- | --- | --- | --- |
 | `chore: commit前のreview workflowを整備` | `107f6e6` | pass | approved | `9e1b6be` |
 | `chore: Astro application foundationを初期化` | `9e1b6be` | pass | approved | `9905329` |
-| `feat: schema付きcontentとstatic routeの基盤を追加` | `9905329` | pass | pending | pending |
-| `test: component interaction test基盤を追加` | pending | not_run | pending | pending |
+| `feat: schema付きcontentとstatic routeの基盤を追加` | `9905329` | pass | approved | `c5155b0` |
+| `test: component interaction test基盤を追加` | `c5155b0` | pass | pending | pending |
 | `test: browserと品質検証の基盤を追加` | pending | not_run | pending | pending |
 | `docs: application foundationの検証結果を記録` | pending | not_run | pending | pending |
 
@@ -169,10 +172,14 @@ Astro static application、schema付きcontent、native CSS、test toolchain、C
 - Works contentはschemaによるfield／HTTPS URL／公開状態／media purpose検証に加え、build時assertで承認済み4件、JSON filenameとIDの一致、order、media kind、画像fileと実寸を保証する。
 - responsive sourceとしてFreestyleとmy-ramenのdesktop／mobile captureを使い、各source固有のaspect ratioを予約するcontractにするが、本taskでは最終Works visualを作らない。
 - dark themeの小さい文字とlinkには承認済みの`#7187FF`を使用し、明るい背景のaccent `#2D4BFF`と分離する。
+- Storybook Test addonは専用Vitest configでAstro storyをChromium実行し、page E2Eとはcomponent state／keyboard interactionの責務を分ける。
+- `.storybook/preview.ts`はCSF4の返却型`Preview`を設定objectへ直接付けず、frameworkの`definePreview()`で定義する。`.storybook/*.ts`は`astro check`だけでは型不整合を検出できないため専用`tsconfig.storybook.json`でも検証する。
+- `storybook build`はexit 0でStorybook indexとAstro prerendered storyを生成する。一方、Astro 7.4.13とcommunity framework 1.18.0の終了処理で`astro:server`由来の`transport was disconnected`が1行error levelで出るため、upstream integration由来の観測事項として残し、application build gateとは分離する。
+- 2026-12-01に公開された`cross-spawn`のcommand injection advisoryは、ESLintが許容する7.1.2へtransitive updateして解消する。
 
 ## Handoff
 
 - Completed: T-003でstack／hosting／toolchain、T-004でroute／interaction／responsive asset contractを承認済み。
-- Remaining: schema付きcontentとstatic route候補のowner review、以降のapplication checkpoint。
-- Next action: 第3checkpointの変更目的、検証、独立review結果をownerが確認し、承認後にcommitする。
+- Remaining: owner指摘を反映したcomponent interaction test候補のowner再review、以降のapplication checkpoint。
+- Next action: `definePreview()`とStorybook専用TypeScript checkを含む第4checkpointをownerが再確認し、承認後にcommitする。
 - Do not touch: production／hostingの外部設定、Netlify、domain／DNS、管理画面、DB、auth、session、CMS、analytics。

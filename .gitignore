@@ -1,9 +1,14 @@
 __pycache__/
 *.py[cod]
 
-# Legacy application artifacts. 採用するstack確定後に生成物一覧を見直す。
+# Generated application and test artifacts
 dist/
 node_modules/
+storybook-static/
+coverage/
+playwright-report/
+test-results/
+.lighthouseci/
 
 # Local configuration and secrets
 .env

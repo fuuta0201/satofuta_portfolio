@@ -1,6 +1,6 @@
 # Futa Sato Portfolio Renewal — Project Control Document
 
-最終更新: 2026-11-29
+最終更新: 2026-11-30
 
 この文書は背景、仕様、設計、phase、意思決定、未解決事項、現在地、task索引の正本です。taskごとの計画と証拠は `docs/tasks/` が所有します。未確認情報は仮説、未決定、要確認として管理します。
 
@@ -14,8 +14,8 @@
 | 実行中タスク | `T-005`（in_progress） |
 | 次のreadyタスク | なし |
 | blocker | なし |
-| 最終検証 | 2026-11-29: commit前owner reviewを必須化するharness validator 36件、project mode、Python compile、exec policy contractが成功 |
-| 次に行うこと | T-005のworkflow policy commit候補を独立reviewし、owner review後にcommitする |
+| 最終検証 | 2026-11-30: T-005 application foundationのNode.js 26.13.1 clean install、dependency解決、format、lint、Astro diagnostics、harness validatorが成功 |
+| 次に行うこと | application foundation commit候補の独立review指摘を解消し、owner review後にcommitする |
 
 ## 1. Background and problem
 

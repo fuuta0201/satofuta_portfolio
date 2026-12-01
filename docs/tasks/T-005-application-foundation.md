@@ -116,11 +116,12 @@ Astro static application、schema付きcontent、native CSS、test toolchain、C
 
 | command / review | result | evidence / limitations |
 | --- | --- | --- |
-| official documentation／package contract review | not_run | dependency導入前に実施 |
+| official documentation／package contract review | pass | 2026-11-30: lockfileのexact dependencyをNode.js 26.13.1で解決し、`npm ls --depth=0`でAstro 7.4.13、Vite 8.4.0、Storybook 10.6.9、Vitest 5.1.2、TypeScript 6.0.3、ESLint 10.15.0等のtop-level contractに欠落／peer errorがないことを確認 |
 | exec policy contract review | pass | 2026-11-29: `codex execpolicy check --resolve-host-executables`で`git`、`/usr/bin/git`、`npm`が`prompt`となることを確認。tool approvalは補助境界であり、commit前owner approvalはrepository workflowで必須化 |
 | workflow policy independent review | pass | 2026-11-29: 初回medium 3件、再reviewのmedium 1件、再々reviewのlow 2件をすべて修正。最終再reviewはfindingなしで`pass` |
-| `npm ci` | not_run | plan承認済み。exact package contract確認と初期化後に実施 |
-| `npm run check` | not_run | format、lint、Astro／TypeScript、content schema |
+| application foundation independent review | pass | 2026-12-01: `.astro/types.d.ts`の生成前errorをoptional wildcardと`env.d.ts`で修正。生成前後の型解決を確認し、再reviewはfindingなしで`pass` |
+| `npm ci` | pass | 2026-11-30: Node.js 26.13.1でlockfileから832 packagesをclean installし、`npm audit` 0 vulnerabilities |
+| `npm run check` | partial | 2026-12-01: Node.js 26.13.1でPrettier、ESLint、`astro check`が成功。生成前は`tsc --showConfig`が`src/env.d.ts`だけを解決し欠落errorなし、生成後は`.astro/content.d.ts`、`.astro/types.d.ts`もwildcardで解決。page未実装通知はあるがdiagnosticsは3 files、0 errors／0 warnings／0 hints |
 | `npm test` | not_run | unit＋Storybook interaction |
 | `npm run test:e2e` | not_run | Chromium／Firefox／WebKit、mobile、JavaScript無効、reduced motion、axe |
 | `npm run performance` | not_run | Lighthouse CI＋test build限定web-vitals |
@@ -149,8 +150,8 @@ Astro static application、schema付きcontent、native CSS、test toolchain、C
 
 | checkpoint | candidate base | independent review | owner result | commit |
 | --- | --- | --- | --- | --- |
-| `chore: commit前のreview workflowを整備` | `107f6e6` | pass | approved | self |
-| `chore: Astro application foundationを初期化` | pending | not_run | pending | pending |
+| `chore: commit前のreview workflowを整備` | `107f6e6` | pass | approved | `9e1b6be` |
+| `chore: Astro application foundationを初期化` | `9e1b6be` | pass | approved | self |
 | `feat: schema付きcontentとstatic routeの基盤を追加` | pending | not_run | pending | pending |
 | `test: component interaction test基盤を追加` | pending | not_run | pending | pending |
 | `test: browserと品質検証の基盤を追加` | pending | not_run | pending | pending |
@@ -159,11 +160,15 @@ Astro static application、schema付きcontent、native CSS、test toolchain、C
 ## Decisions and discoveries
 
 - dependencyのexact versionはplan承認後、導入前の公式資料／package metadata確認で固定する。
+- npmのinstall script allowlistは、Astro／Vite build、macOS watcher、Cloudflare local toolに必要な`esbuild@0.28.2`、`fsevents@2.3.3`、`workerd@1.20261123.1`だけをpackage単位で許可する。
+- TypeScript 6で非推奨の`baseUrl`は`ignoreDeprecations`で抑制せず削除し、Astro公式例どおり`paths`を`./src/*`へ直接対応付ける。
+- owner方針により`.astro/`は`.gitignore`へ追加せず、commit候補にも含めない。Astro commandで再生成された場合は検証後に明示的に削除する。
+- `.astro/types.d.ts`は生成前に存在しないためexact fileとしてincludeせず、`.astro/**/*.d.ts`でoptionalに取り込む。`src/env.d.ts`は生成前にも`astro/client`の基本型を安定して提供し、将来の環境変数や`Window`等の独自global型を集約する入口として保持する。
 - responsive sourceとしてFreestyleとmy-ramenのdesktop／mobile captureを使えるcontractにするが、本taskでは最終Works visualを作らない。
 
 ## Handoff
 
 - Completed: T-003でstack／hosting／toolchain、T-004でroute／interaction／responsive asset contractを承認済み。
-- Remaining: workflow policy候補の検証・独立review・owner review、以降のapplication checkpoint。
-- Next action: workflow policy commit候補だけを検証・独立reviewし、owner reviewを依頼する。
+- Remaining: application foundation候補の検証・独立review・owner review、以降のapplication checkpoint。
+- Next action: exact dependencyと基本commandを検証し、第2checkpointの独立reviewを実施する。
 - Do not touch: production／hostingの外部設定、Netlify、domain／DNS、管理画面、DB、auth、session、CMS、analytics。

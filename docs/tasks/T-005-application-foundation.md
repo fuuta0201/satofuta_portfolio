@@ -121,13 +121,15 @@ Astro static application、schema付きcontent、native CSS、test toolchain、C
 | workflow policy independent review | pass | 2026-11-29: 初回medium 3件、再reviewのmedium 1件、再々reviewのlow 2件をすべて修正。最終再reviewはfindingなしで`pass` |
 | application foundation independent review | pass | 2026-12-01: `.astro/types.d.ts`の生成前errorをoptional wildcardと`env.d.ts`で修正。生成前後の型解決を確認し、再reviewはfindingなしで`pass` |
 | `npm ci` | pass | 2026-11-30: Node.js 26.13.1でlockfileから832 packagesをclean installし、`npm audit` 0 vulnerabilities |
-| `npm run check` | partial | 2026-12-01: Node.js 26.13.1でPrettier、ESLint、`astro check`が成功。生成前は`tsc --showConfig`が`src/env.d.ts`だけを解決し欠落errorなし、生成後は`.astro/content.d.ts`、`.astro/types.d.ts`もwildcardで解決。page未実装通知はあるがdiagnosticsは3 files、0 errors／0 warnings／0 hints |
-| `npm test` | not_run | unit＋Storybook interaction |
+| `npm run check` | partial | 2026-12-01: schema付きcontent、2 route、layout、CSS foundation、content contract unit testを含むPrettier、ESLint、`astro check`が14 files、0 errors／0 warnings／0 hintsで成功。Storybook layer追加後に再実行する |
+| `npm run test:unit` | pass | 2026-12-01: HTTPS link、Worksのexact ID／order／media kind、画像file／寸法、profileと公開GitHub linkのcontent contract 4件が成功 |
+| `npm test` | not_run | unit＋Storybook interaction。Storybook layer追加後に実行する |
 | `npm run test:e2e` | not_run | Chromium／Firefox／WebKit、mobile、JavaScript無効、reduced motion、axe |
 | `npm run performance` | not_run | Lighthouse CI＋test build限定web-vitals |
-| `npm run build` | not_run | static `dist/`とasset contract |
+| `npm run build` | partial | 2026-12-01: `/`と`/works`の2 pageをstatic生成。両HTMLにclient scriptがなく、desktop／mobileのresponsive mediaが含まれることを確認。artifact verifier追加後に再実行する |
 | `npm run check:all` | not_run | integrated foundation gate |
 | `python3 scripts/check_harness.py --mode project` | pass | 2026-11-29: project mode成功。`python3 -m unittest scripts/test_check_harness.py`はowner review、checkpoint順序、done gate、stale review head、candidate base＝HEAD、履歴連鎖、commit ancestry、`self`位置と正常連鎖を含む36件成功。Python compileと`git diff --check`も成功 |
+| content／static route independent review | pass | 2026-12-01: 初回と再reviewの全指摘（contrast、mobile比率、content contract、HTTPS、公開状態／media purpose、固定表示順、profile全件検証、`.astro/`除外、gutter／favicon token）を修正。再々reviewはfindingなし |
 | independent review | not_run | 実装と検証後にfresh contextで実施 |
 
 ## Independent review
@@ -151,8 +153,8 @@ Astro static application、schema付きcontent、native CSS、test toolchain、C
 | checkpoint | candidate base | independent review | owner result | commit |
 | --- | --- | --- | --- | --- |
 | `chore: commit前のreview workflowを整備` | `107f6e6` | pass | approved | `9e1b6be` |
-| `chore: Astro application foundationを初期化` | `9e1b6be` | pass | approved | self |
-| `feat: schema付きcontentとstatic routeの基盤を追加` | pending | not_run | pending | pending |
+| `chore: Astro application foundationを初期化` | `9e1b6be` | pass | approved | `9905329` |
+| `feat: schema付きcontentとstatic routeの基盤を追加` | `9905329` | pass | pending | pending |
 | `test: component interaction test基盤を追加` | pending | not_run | pending | pending |
 | `test: browserと品質検証の基盤を追加` | pending | not_run | pending | pending |
 | `docs: application foundationの検証結果を記録` | pending | not_run | pending | pending |
@@ -164,11 +166,13 @@ Astro static application、schema付きcontent、native CSS、test toolchain、C
 - TypeScript 6で非推奨の`baseUrl`は`ignoreDeprecations`で抑制せず削除し、Astro公式例どおり`paths`を`./src/*`へ直接対応付ける。
 - owner方針により`.astro/`は`.gitignore`へ追加せず、commit候補にも含めない。Astro commandで再生成された場合は検証後に明示的に削除する。
 - `.astro/types.d.ts`は生成前に存在しないためexact fileとしてincludeせず、`.astro/**/*.d.ts`でoptionalに取り込む。`src/env.d.ts`は生成前にも`astro/client`の基本型を安定して提供し、将来の環境変数や`Window`等の独自global型を集約する入口として保持する。
-- responsive sourceとしてFreestyleとmy-ramenのdesktop／mobile captureを使えるcontractにするが、本taskでは最終Works visualを作らない。
+- Works contentはschemaによるfield／HTTPS URL／公開状態／media purpose検証に加え、build時assertで承認済み4件、JSON filenameとIDの一致、order、media kind、画像fileと実寸を保証する。
+- responsive sourceとしてFreestyleとmy-ramenのdesktop／mobile captureを使い、各source固有のaspect ratioを予約するcontractにするが、本taskでは最終Works visualを作らない。
+- dark themeの小さい文字とlinkには承認済みの`#7187FF`を使用し、明るい背景のaccent `#2D4BFF`と分離する。
 
 ## Handoff
 
 - Completed: T-003でstack／hosting／toolchain、T-004でroute／interaction／responsive asset contractを承認済み。
-- Remaining: application foundation候補の検証・独立review・owner review、以降のapplication checkpoint。
-- Next action: exact dependencyと基本commandを検証し、第2checkpointの独立reviewを実施する。
+- Remaining: schema付きcontentとstatic route候補のowner review、以降のapplication checkpoint。
+- Next action: 第3checkpointの変更目的、検証、独立review結果をownerが確認し、承認後にcommitする。
 - Do not touch: production／hostingの外部設定、Netlify、domain／DNS、管理画面、DB、auth、session、CMS、analytics。

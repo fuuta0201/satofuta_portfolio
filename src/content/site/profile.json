@@ -1,0 +1,22 @@
+{
+  "id": "profile",
+  "name": "Futa Sato",
+  "role": "Web Frontend Engineer",
+  "headline": "Webを、考えて、つくる。",
+  "introduction": "WebアプリケーションとWebサイトをつくる、フロントエンドエンジニアです。情報の組み立てから、画面の手触り、実装、検証までを一続きで設計します。",
+  "interests": [
+    "Web technologies",
+    "Full-stack frameworks",
+    "Platform-independent tools",
+    "AI development"
+  ],
+  "socialLinks": [
+    {
+      "service": "github",
+      "label": "GitHub",
+      "href": "https://github.com/fuuta0201",
+      "accessibleLabel": "Futa SatoのGitHubプロフィール（新しいタブで開く）",
+      "isPublic": true
+    }
+  ]
+}

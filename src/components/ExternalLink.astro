@@ -1,0 +1,14 @@
+---
+interface Props {
+  href: string;
+  label: string;
+  accessibleLabel: string;
+}
+
+const { href, label, accessibleLabel } = Astro.props;
+---
+
+<a href={href} target="_blank" rel="noreferrer" aria-label={accessibleLabel}>
+  {label}
+  <span aria-hidden="true"> ↗</span>
+</a>

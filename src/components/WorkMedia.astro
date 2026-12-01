@@ -1,0 +1,66 @@
+---
+type ImageSource = { src: string; width: number; height: number };
+type Media =
+  | {
+      kind: "image";
+      purpose: "work-preview";
+      decorative: false;
+      alt: string;
+      desktop: ImageSource;
+      mobile: ImageSource;
+    }
+  | {
+      kind: "diagram" | "terminal";
+      purpose: "work-explanation";
+      decorative: false;
+      label: string;
+      aspectRatio: string;
+    };
+
+interface Props {
+  media: Media;
+}
+
+const { media } = Astro.props;
+---
+
+{media.kind === "image" ? (
+  <picture
+    class="work-media work-media--image"
+    style={`--media-ratio-desktop: ${media.desktop.width} / ${media.desktop.height}; --media-ratio-mobile: ${media.mobile.width} / ${media.mobile.height}`}
+  >
+    <source
+      media="(max-width: 47.5rem)"
+      srcset={media.mobile.src}
+      width={media.mobile.width}
+      height={media.mobile.height}
+    />
+    <img
+      src={media.desktop.src}
+      width={media.desktop.width}
+      height={media.desktop.height}
+      alt={media.alt}
+      loading="lazy"
+      decoding="async"
+    />
+  </picture>
+) : (
+  <div
+    class:list={["work-media", `work-media--${media.kind}`]}
+    style={`--media-ratio: ${media.aspectRatio}`}
+    role="img"
+    aria-label={media.label}
+  >
+    {media.kind === "diagram" ? (
+      <ol aria-hidden="true">
+        <li>SPEC</li>
+        <li>PLAN</li>
+        <li>BUILD</li>
+        <li>VERIFY</li>
+        <li>REVIEW</li>
+      </ol>
+    ) : (
+      <pre aria-hidden="true"><code>$ envsample generate{"\n"}✓ .env.sample generated</code></pre>
+    )}
+  </div>
+)}

@@ -1,0 +1,81 @@
+---
+import { getCollection } from "astro:content";
+import ExternalLink from "@/components/ExternalLink.astro";
+import WorkMedia from "@/components/WorkMedia.astro";
+import {
+  assertProfileCollection,
+  assertWorkCollection,
+} from "@/content/validate";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+const profileEntries = await getCollection("site");
+const works = (await getCollection("works")).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+assertWorkCollection(works);
+assertProfileCollection(profileEntries);
+
+const [profileEntry] = profileEntries;
+
+if (!profileEntry) {
+  throw new Error("profileは必須です。");
+}
+
+const profile = profileEntry.data;
+---
+
+<BaseLayout
+  title={`Works — ${profile.name}`}
+  description="Futa Satoの個人開発と制作物。"
+  socialLinks={profile.socialLinks.filter((link) => link.isPublic)}
+>
+  <header class="works-intro">
+    <p class="eyebrow">
+      Selected works / 01—{String(works.length).padStart(2, "0")}
+    </p>
+    <h1>
+      WORKS<span>.</span>
+    </h1>
+    <p>
+      制作物と、その背景にある判断。画面、構造、道具のそれぞれから辿れます。
+    </p>
+  </header>
+
+  <div class="works-list">
+    {works.map(({ data: work }, index) => (
+      <article
+        class:list={["work-entry", index % 3 === 0 && "section--dark"]}
+        id={work.id}
+      >
+        <div class="work-entry__meta">
+          <p>
+            {String(index + 1).padStart(2, "0")} /{" "}
+            {String(works.length).padStart(2, "0")}
+          </p>
+          <p>
+            {work.type}
+            {work.year ? ` · ${work.year}` : ""}
+          </p>
+        </div>
+        <div class="work-entry__copy">
+          <h2>{work.title}</h2>
+          <p>{work.summary}</p>
+          <p class="metadata-line">{work.role.join(" / ")}</p>
+          <ul class="tag-list" aria-label="使用技術">
+            {work.technologies.map((technology) => (
+              <li>{technology}</li>
+            ))}
+          </ul>
+          <div class="link-row">
+            {work.links
+              .filter((link) => link.isPublic)
+              .map((link) => (
+                <ExternalLink {...link} />
+              ))}
+          </div>
+        </div>
+        <WorkMedia media={work.media} />
+      </article>
+    ))}
+  </div>
+</BaseLayout>

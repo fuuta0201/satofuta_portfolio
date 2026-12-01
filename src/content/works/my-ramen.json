@@ -1,0 +1,41 @@
+{
+  "id": "my-ramen",
+  "order": 4,
+  "title": "my-ramen",
+  "type": "Web application",
+  "summary": "プロンプトエンジニアリングを用いて開発した、気分とジャンルからラーメン店を探すアプリケーション。",
+  "role": ["Prompt engineering", "Frontend"],
+  "technologies": ["Next.js", "React", "TypeScript", "Storybook"],
+  "links": [
+    {
+      "service": "live-app",
+      "label": "Live app",
+      "href": "https://fuuta0201.github.io/my-ramen/",
+      "accessibleLabel": "my-ramenの公開アプリケーション（新しいタブで開く）",
+      "isPublic": true
+    },
+    {
+      "service": "github",
+      "label": "GitHub",
+      "href": "https://github.com/fuuta0201/my-ramen",
+      "accessibleLabel": "my-ramenのGitHub repository（新しいタブで開く）",
+      "isPublic": true
+    }
+  ],
+  "media": {
+    "kind": "image",
+    "purpose": "work-preview",
+    "decorative": false,
+    "alt": "ジャンルからラーメン店を探せるmy-ramenのトップ画面",
+    "desktop": {
+      "src": "/images/works/my-ramen-desktop.png",
+      "width": 2400,
+      "height": 1500
+    },
+    "mobile": {
+      "src": "/images/works/my-ramen-mobile.png",
+      "width": 700,
+      "height": 1428
+    }
+  }
+}

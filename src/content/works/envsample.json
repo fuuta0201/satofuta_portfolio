@@ -1,0 +1,25 @@
+{
+  "id": "envsample",
+  "order": 3,
+  "title": "envsample",
+  "type": "CLI tool",
+  "summary": "ローカルの.envから、repositoryへ共有できる.env.sampleを生成するtool。",
+  "role": ["CLI", "Platform-independent tooling"],
+  "technologies": ["TypeScript", "Node.js", "ESLint"],
+  "links": [
+    {
+      "service": "github",
+      "label": "GitHub",
+      "href": "https://github.com/fuuta0201/envsample",
+      "accessibleLabel": "envsampleのGitHub repository（新しいタブで開く）",
+      "isPublic": true
+    }
+  ],
+  "media": {
+    "kind": "terminal",
+    "purpose": "work-explanation",
+    "decorative": false,
+    "label": ".envから.env.sampleを生成するterminal",
+    "aspectRatio": "8 / 5"
+  }
+}

@@ -1,0 +1,40 @@
+---
+import SiteHeader from "@/components/SiteHeader.astro";
+import "@/styles/global.css";
+
+interface SocialLink {
+  href: string;
+  label: string;
+  accessibleLabel: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  socialLinks: SocialLink[];
+}
+
+const { title, description, socialLinks } = Astro.props;
+const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">
+      本文へ移動
+    </a>
+    <SiteHeader {currentPath} {socialLinks} />
+    <main id="main">
+      <slot />
+    </main>
+  </body>
+</html>

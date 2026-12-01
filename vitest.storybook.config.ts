@@ -7,6 +7,9 @@ import { defineConfig } from "vitest/config";
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
+  server: {
+    host: "127.0.0.1",
+  },
   plugins: [
     storybookTest({
       configDir: path.join(dirname, ".storybook"),

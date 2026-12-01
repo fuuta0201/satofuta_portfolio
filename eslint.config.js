@@ -18,5 +18,15 @@ export default tseslint.config(
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   ...astro.configs.recommended,
+  {
+    files: ["*.config.{js,mjs,cjs,ts}", "*.cjs", "scripts/**/*.mjs"],
+    languageOptions: {
+      globals: {
+        console: "readonly",
+        module: "readonly",
+        process: "readonly",
+      },
+    },
+  },
   eslintConfigPrettier,
 );

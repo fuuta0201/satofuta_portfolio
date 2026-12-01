@@ -21,10 +21,12 @@ export default meta;
 export const WorksCurrent = {
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const canvas = within(canvasElement);
-    const wordmark = canvas.getByRole("link", { name: "Futa Sato トップへ" });
+    const wordmark = canvas.getByRole("link", {
+      name: "FS — Futa Sato トップへ",
+    });
     const works = canvas.getByRole("link", { name: "Works" });
     const github = canvas.getByRole("link", {
-      name: "Futa SatoのGitHubプロフィール（新しいタブで開く）",
+      name: "GitHub — Futa SatoのGitHubプロフィール（新しいタブで開く）",
     });
 
     await expect(works).toHaveAttribute("aria-current", "page");

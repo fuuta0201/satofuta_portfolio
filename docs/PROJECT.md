@@ -14,8 +14,8 @@
 | 実行中タスク | `T-005`（in_progress） |
 | 次のreadyタスク | なし |
 | blocker | なし |
-| 最終検証 | 2026-12-01: T-005のStorybookでAstro `SiteHeader`をbuildし、Chromium interaction testでcurrent state、external link、Tab focus順を確認 |
-| 次に行うこと | owner指摘を修正したcomponent interaction test commit候補をowner再reviewし、承認後にcommitする |
+| 最終検証 | 2026-12-01: T-005の3 engine／mobile／no-JS／reduced motion／axe E2E、mobile固定条件のWeb Vitals 5 session、Lighthouse 3回、static artifactを確認 |
+| 次に行うこと | browser／品質検証基盤のcommit候補をowner reviewし、承認後にcommitする |
 
 ## 1. Background and problem
 
@@ -126,7 +126,7 @@ K-001、K-002、K-005は、実装に関与していないWeb engineer 3名を対
 | ID | 属性 | 基準／予算 | 検証方法 | 適用範囲 |
 | --- | --- | --- | --- | --- |
 | QR-001 | accessibility | WCAG 2.2 AA。keyboard操作、focus visibility、semantic structure、contrast、accessible name、motion代替を含む | static、interaction、keyboard、screen reader、manual visual確認 | 公開page |
-| QR-002 | performance | production buildの主要pageでmobile Lighthouse Performance 90以上、TBT 200ms以下、LCP 2.5秒以下、CLS 0.1以下。主要interactionをすべて実行したlab sessionのINP 200ms以下。motion／演出を含めて予算内に収める | Lighthouseは同一環境で3回計測した中央値。INPはtest build限定の`web-vitals` attributionで、固定した主要interactionを各session 1回以上実行する5 sessionの最大値。Chrome version、mobile CPU／network条件、route、interactionはfoundation taskで固定する。CrUX field dataが得られる場合はmobile／desktop別75 percentileも参考確認する | 主要route／主要interaction |
+| QR-002 | performance | production buildの主要pageでmobile Lighthouse Performance 90以上、TBT 200ms以下、LCP 2.5秒以下、CLS 0.1以下。主要interactionをすべて実行したlab sessionのINP 200ms以下。motion／演出を含めて予算内に収める | Lighthouseは同一環境で3回計測した中央値。INPはtest session限定で注入する`web-vitals` attributionにより、固定した主要interactionを各session 1回以上実行する5 sessionの最大値を測る。Chrome version、mobile CPU／network条件、route、interactionはfoundation taskで固定する。CrUX field dataが得られる場合はmobile／desktop別75 percentileも参考確認する | 主要route／主要interaction |
 | QR-003 | security/privacy | secretをclientやGitへ含めず、access analytics、分析用Cookie、tracking scriptを導入しない。個人メールアドレスを直接掲載しない | dependency、headers、data flow／public content review | buildと公開環境 |
 | QR-004 | reliability/recovery | previewと直前正常版へのrollback方法を持つ | release rehearsal | hosting／deployment |
 | QR-005 | compatibility | smartphone／tablet／PC。release時点のChrome、Edge、Firefox、Safari、iOS Safari、Android Chromeの現行stableを対象とし、legacy browserは保証しない | 自動browser matrixと代表実機確認 | 主要journey |
@@ -253,7 +253,7 @@ K-001、K-002、K-005は、実装に関与していないWeb engineer 3名を対
 | componentのisolated state／interaction | Storybook + Vitest addon + Playwright Chromium | Hero、Navigation、Works item、Social linksをstoryで確認し、`play`関数でcomponent単位のkeyboard／pointer／stateを検証する。Astro integrationはcommunity-maintainedのためfoundationでscoped CSSとclient scriptの再現性を先に確認する | Storybook interaction testing、Vitest addon、supported frameworks |
 | 3 engine、mobile、keyboard／focus／motionのbrowser test | Playwright | CypressもAstroの選択肢だが、`QR-005`が必要とするChromium／Firefox／WebKitとmobile profileを単一project matrixで直接構成できるPlaywrightを優先 | Astro testing guide、Playwright browsers／emulation |
 | 実page状態の自動a11y scan | `@axe-core/playwright` + manual review | Lighthouse accessibilityだけでは操作後の各状態を任意のPlaywright stepでscanするcontractを作りにくい。自動scanだけでWCAG適合は主張しない | DequeのPlaywright integration |
-| repeat可能なperformance budget | Lighthouse CI + test build限定`web-vitals` | raw Lighthouseの単発実行はvariance低減とCI assertionが不足する。LighthouseはINPをlabで直接保証しないため固定interactionの`web-vitals`を補完 | Lighthouse CI assertions／multiple runs、`QR-002`計測contract |
+| repeat可能なperformance budget | Lighthouse CI + test session限定`web-vitals` | raw Lighthouseの単発実行はvariance低減とCI assertionが不足する。LighthouseはINPをlabで直接保証しないため固定interactionの`web-vitals`を補完し、計測codeは公開artifactへ含めない | Lighthouse CI assertions／multiple runs、`QR-002`計測contract |
 
 #### Hosting comparison
 
@@ -372,7 +372,7 @@ motionはeditorial kineticを主軸にし、大きな文字とsection transition
 | integration | build済みroute、metadata、asset、404、security header、content→UI境界 | production service account | production buildをlocal previewで検証 |
 | E2E | 主要journeyとbrowser compatibility | exhaustive edge cases | Playwright Chromium／Firefox／WebKit、Mobile Chrome／Mobile Safari。代表実機を補完 |
 | accessibility | 自動検出可能なWCAG違反、keyboard、focus、screen reader理解 | visual／認知上の全問題 | `@axe-core/playwright`とmanual review。自動scanだけでWCAG適合を主張しない |
-| performance | Lighthouse、TBT、LCP、CLS、lab INP、asset／JavaScript予算 | 実trafficのfield保証 | Lighthouse CIを3回、test build限定`web-vitals`を5 session。`QR-002`の固定条件に従う |
+| performance | Lighthouse、TBT、LCP、CLS、lab INP、asset／JavaScript予算 | 実trafficのfield保証 | Lighthouse CIを3回、test session限定`web-vitals`を5 session。`QR-002`の固定条件に従う |
 | visual/manual | visual、content、brand、responsive、実機特性 | 自動判定可能な挙動 | owner review、screenshot差分、代表実機確認 |
 
 ### 10.2 Standard commands

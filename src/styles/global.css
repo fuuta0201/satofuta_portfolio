@@ -172,6 +172,22 @@
     color: var(--blue);
   }
 
+  .not-found {
+    display: grid;
+    align-content: center;
+    min-height: calc(100svh - 4.5rem);
+    gap: 2rem;
+    padding: var(--gutter);
+  }
+
+  .not-found h1 {
+    font-size: clamp(4.25rem, 14vw, 12rem);
+  }
+
+  .not-found h1 span {
+    color: var(--blue);
+  }
+
   .work-entry {
     display: grid;
     grid-template-columns: 4fr 8fr;

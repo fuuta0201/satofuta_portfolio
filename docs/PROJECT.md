@@ -1,6 +1,6 @@
 # Futa Sato Portfolio Renewal — Project Control Document
 
-最終更新: 2026-12-01
+最終更新: 2026-12-03
 
 この文書は背景、仕様、設計、phase、意思決定、未解決事項、現在地、task索引の正本です。taskごとの計画と証拠は `docs/tasks/` が所有します。未確認情報は仮説、未決定、要確認として管理します。
 
@@ -11,11 +11,11 @@
 | プロジェクト名 | Futa Sato Portfolio Renewal |
 | 種別 | website |
 | 現在フェーズ | `P4` foundation／implementation |
-| 実行中タスク | `T-005`（in_progress） |
+| 実行中タスク | なし |
 | 次のreadyタスク | なし |
 | blocker | なし |
-| 最終検証 | 2026-12-01: T-005の3 engine／mobile／no-JS／reduced motion／axe E2E、mobile固定条件のWeb Vitals 5 session、Lighthouse 3回、static artifactを確認 |
-| 次に行うこと | browser／品質検証基盤のcommit候補をowner reviewし、承認後にcommitする |
+| 最終検証 | 2026-12-03: T-005開始baseからの変更全体を独立再reviewし、Lighthouse中央値判定とharness fixtureの状態依存を修正後、findingなしで`pass` |
+| 次に行うこと | application foundation上で最初に実装するvertical sliceを次taskとして計画する |
 
 ## 1. Background and problem
 
@@ -451,7 +451,7 @@ Cloudflareは100% deployとrollbackでも数秒の伝播中にHTMLとassetのver
 | T-002 | P1 | 要件と移行対象を確定する | `docs/tasks/T-002-product-discovery.md` | done | required |
 | T-003 | P2 | 技術スタックと公開基盤を選定する | `docs/tasks/T-003-technology-selection.md` | done | required |
 | T-004 | P3 | 情報設計とvisual directionを確定する | `docs/tasks/T-004-experience-design.md` | done | required |
-| T-005 | P4 | application foundationを構築する | `docs/tasks/T-005-application-foundation.md` | in_progress | required |
+| T-005 | P4 | application foundationを構築する | `docs/tasks/T-005-application-foundation.md` | done | required |
 
 ## 13. Decision log
 

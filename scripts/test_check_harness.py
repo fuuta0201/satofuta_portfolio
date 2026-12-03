@@ -27,6 +27,14 @@ PROJECT_TASK_FILES = tuple(
     for path in sorted((REPOSITORY_ROOT / "docs/tasks").glob("T-[0-9]*-*.md"))
 )
 PROJECT_FILES = tuple(dict.fromkeys((*COMMON_REQUIRED_FILES, *PROJECT_TASK_FILES)))
+T005_INITIAL_COMMIT_REVIEW_LOG = """| checkpoint | candidate base | independent review | owner result | commit |
+| --- | --- | --- | --- | --- |
+| `chore: commit前のreview workflowを整備` | `107f6e6` | not_run | pending | pending |
+| `chore: Astro application foundationを初期化` | pending | not_run | pending | pending |
+| `feat: schema付きcontentとstatic routeの基盤を追加` | pending | not_run | pending | pending |
+| `test: component interaction test基盤を追加` | pending | not_run | pending | pending |
+| `test: browserと品質検証の基盤を追加` | pending | not_run | pending | pending |
+| `docs: application foundationの検証結果を記録` | pending | not_run | pending | pending |"""
 
 
 class HarnessCheckTests(unittest.TestCase):
@@ -44,6 +52,93 @@ class HarnessCheckTests(unittest.TestCase):
             target = destination / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
+
+        self.normalize_t005_fixture(destination)
+
+    def normalize_t005_fixture(self, destination: Path) -> None:
+        project = destination / "docs/PROJECT.md"
+        project.write_text(
+            re.sub(
+                r"`T-005`（(?:in_progress|in_review|done)）",
+                "`T-005`（in_progress）",
+                re.sub(
+                    r"(\| T-005 \|[^\n]+\| )(?:in_progress|in_review|done)( \| required \|)",
+                    r"\1in_progress\2",
+                    project.read_text(encoding="utf-8"),
+                    count=1,
+                ),
+                count=1,
+            ),
+            encoding="utf-8",
+        )
+
+        task = destination / "docs/tasks/T-005-application-foundation.md"
+        task_text = re.sub(
+            r"^\| Status \| (?:in_progress|in_review|done) \|$",
+            "| Status | in_progress |",
+            task.read_text(encoding="utf-8"),
+            count=1,
+            flags=re.MULTILINE,
+        )
+        task_text = re.sub(
+            r"^\| Review head \|.*\|$",
+            "| Review head | pending |",
+            task_text,
+            count=1,
+            flags=re.MULTILINE,
+        )
+        task_text = re.sub(
+            r"^- Review range: .*$",
+            "- Review range: pending",
+            task_text,
+            count=1,
+            flags=re.MULTILINE,
+        )
+        task.write_text(
+            re.sub(
+                r"\| checkpoint \| candidate base \| independent review \| owner result \| commit \|\n"
+                r"\| --- \| --- \| --- \| --- \| --- \|\n"
+                r"(?:\|.*\n){6}",
+                f"{T005_INITIAL_COMMIT_REVIEW_LOG}\n",
+                task_text,
+                count=1,
+            ),
+            encoding="utf-8",
+        )
+
+    def test_t005_fixture_normalization_is_independent_of_live_status(self) -> None:
+        for status in ("in_progress", "in_review", "done"):
+            with self.subTest(status=status), tempfile.TemporaryDirectory() as temp_dir:
+                root = Path(temp_dir)
+                self.copy_project(root)
+
+                project = root / "docs/PROJECT.md"
+                project.write_text(
+                    project.read_text(encoding="utf-8")
+                    .replace("`T-005`（in_progress）", f"`T-005`（{status}）", 1)
+                    .replace(
+                        "| T-005 | P4 | application foundationを構築する | `docs/tasks/T-005-application-foundation.md` | in_progress | required |",
+                        f"| T-005 | P4 | application foundationを構築する | `docs/tasks/T-005-application-foundation.md` | {status} | required |",
+                        1,
+                    ),
+                    encoding="utf-8",
+                )
+                task = root / "docs/tasks/T-005-application-foundation.md"
+                task.write_text(
+                    task.read_text(encoding="utf-8")
+                    .replace("| Status | in_progress |", f"| Status | {status} |", 1)
+                    .replace("| Review head | pending |", "| Review head | self |", 1)
+                    .replace(
+                        "- Review range: pending",
+                        "- Review range: `107f6e6..self` + remaining uncommitted diff",
+                        1,
+                    ),
+                    encoding="utf-8",
+                )
+
+                self.normalize_t005_fixture(root)
+                result = self.run_check(root)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def complete_t001(self, root: Path) -> None:
         project = root / "docs/PROJECT.md"

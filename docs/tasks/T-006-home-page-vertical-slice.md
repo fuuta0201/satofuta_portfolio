@@ -1,0 +1,164 @@
+# T-006: トップページのvertical sliceを実装する
+
+| 項目 | 内容 |
+| --- | --- |
+| Status | in_progress |
+| Phase | P4 |
+| Linked specs | `FR-001`〜`FR-007`, `FR-009`〜`FR-011`, `QR-001`〜`QR-006`, `D-001`〜`D-003`, `UI-001`〜`UI-004`, `UI-006`, `UI-007` |
+| Depends on | `T-004`, `T-005` |
+| Template role | project |
+| Owner review | required — visual、copy、motionと全commit候補をownerが確認するため |
+| Plan approval | approved |
+| Review base | `b8ad4f9` |
+| Review head | pending |
+
+## 目的
+
+`/`を、Hero、About、Freestyle 栁屋商会のfeatured work、Works一覧への導線まで一続きで利用できる最初のproduction vertical sliceとして完成させる。JavaScriptなしでも人物像と代表実績を理解でき、progressive enhancementが有効な環境では、承認済みC「Kinetic Archive」のHero表現とcompact navigationを体験できる状態にする。
+
+## Source context
+
+- `docs/PROJECT.md`の`G-001`、`G-003`、`J-001`、関連`FR-*`／`QR-*`、8〜10節
+- `docs/tasks/T-004-experience-design.md`のC「Kinetic Archive」、Image brief、Technology handoff
+- `docs/tasks/T-005-application-foundation.md`のapplication／content／test foundation
+- 補助資料: `design/prototypes/t004-visual-directions/index.html`と`styles.css`。判断artifactとして参照し、production codeをそのまま移植しない
+
+## Scope
+
+### In scope
+
+- profile contentを、現職、Webアプリ／Webサイト開発、個人開発、関心領域、高専の電子制御専攻と深層学習研究の最小限の背景として、UIから分離したJSONとschemaで表現する。公開copyは確認済み事実だけから作り、commit前にownerが確認する。
+- Hero、About、featured workを責務別のAstro componentへ分け、`src/pages/index.astro`はContent Collectionsから検証済みdataを渡すcomposition境界にする。
+- C「Kinetic Archive」のlight base、electric blue、限定的な傾き／italic、明確なgrid、featured workのdark surfaceをproduction responsive layoutとして実装する。
+- Heroの初期viewportで氏名、職種、About／featured workへの導線を認識でき、下端から次sectionの存在を感じられる構成にする。
+- Freestyleのdesktop／mobile captureをresponsive `picture`で使い、text情報、公開site、`/works`への導線を画像失敗時にも利用可能にする。
+- 単一DOMのprimary navigationを、hero上の最小表示からscroll後のcompact sticky stateへprogressive enhancementする。direct access、no-JS、keyboard focusではnavigationを待ち時間なく利用可能にする。
+- Hero titleは固定し、装飾輪郭だけをfine pointerへ遅れて追従させる。touchでは初期viewport内のscrollへ僅かに連動し、reduced motionでは初期位置へ静止する。
+- 常設品質gateをPrettier、ESLint、Astro／TypeScript、production buildへ限定し、unit、interaction、E2E、Lighthouse等の過剰な環境を撤去する。
+- owner visual review用にdesktop、tablet、mobileのlocal production buildを確認し、copy、hierarchy、motion、responsiveの判断結果をtaskへ記録する。
+
+### Non-goals
+
+- `/works`一覧のproduction visual、4作品の個別layout、diagram／terminal表現は実装しない。既存foundation routeとtopからの導線だけを維持する。
+- 作品detail route、Contact、Skills一覧、theme toggle、CMS、管理画面、API、DB、auth、session、analyticsを追加しない。
+- React／Vue、GSAP、Motion等のdependencyを追加しない。承認済みのAstro component、native CSS、標準DOM／Web APIで実装する。
+- OGP画像、最終favicon、独自domain、Cloudflare／Netlify設定、deploy、production切り替えは行わない。
+- 新しい画像をownerへ依頼しない。T-004で確認済みのFreestyle desktop／mobile captureを使用する。
+- T-004 prototypeのreview switcher、A／B案、仮のstatus copy、座標labelを要件として持ち込まない。
+
+## Implementation plan
+
+1. profile schema／JSONと既存top skeletonを照合し、確認済み事実だけを持つcontent contract、heading順、landmark、link、no-JS時の読む順序をproduction buildで確認する。
+2. Hero、About、Featured workをAstro componentへ分離し、`index.astro`をcontent取得／validation／compositionだけへ整理する。
+3. global tokenとcomponent scoped styleを整理し、320pxからdesktopまでのC「Kinetic Archive」responsive visual、dark surface、responsive media、focus／contrastを実装する。
+4. Hero装飾とsticky navigationを標準client scriptでprogressive enhancementし、fine pointer、touch scroll、keyboard focus、direct access、reduced motion、no-JSを手動確認する。
+5. `npm run check`でformat、lint、Astro／TypeScript、production buildを実行し、desktop、tablet、mobileのowner visual reviewを完了する。
+
+### Commit checkpoints
+
+1. `feat: トップページ基盤と軽量開発環境を整備` — semantic contentとcomponent分割を実装し、常設品質gateをformat、lint、Astro／TypeScript、buildへ限定する。
+2. `feat: トップページのresponsive visualを実装` — 承認済みvisual direction、responsive layout、Freestyle media、focus／contrastを実装し、desktop／tablet／mobileのowner visual review候補を作る。
+3. `feat: Heroとnavigationのprogressive enhancementを実装` — 輪郭図形のpointer／touch response、compact sticky navigation、reduced motion／no-JS fallbackを実装し、manual reviewとhandoffを完了する。
+
+### Expected changes
+
+- `src/content/site/profile.json`、`src/content/schema.ts`、`src/content/validate.ts`
+- `src/pages/index.astro`
+- `src/components/`配下のHero、About、Featured work、Navigation、Work media
+- `src/styles/global.css`とcomponent scoped style
+- `package.json`、`package-lock.json`、不要になったtest／performance configuration
+- `docs/PROJECT.md`、`docs/tasks/T-006-home-page-vertical-slice.md`、必要なREADME更新
+
+### Red / Green / Refactor / Verify
+
+- Red: 現在のtop skeletonはsemantic contentを表示するが、C「Kinetic Archive」のresponsive visual、Hero interaction、navigation stateが未実装で、品質環境は個人開発に対して過剰である。
+- Green: build時に検証済みのprofile／featured workから、no-JSでも完結するHero→About→Featured work→Works導線を最小実装する。
+- Refactor: content取得、semantic component、visual style、client enhancementを分離し、`/works`実装へ再利用できるtoken／link／media contractだけを共有する。
+- Verify: Prettier、ESLint、Astro／TypeScript、production build、desktop／tablet／mobileの必要範囲の手動確認。
+
+### Risks and recovery
+
+- Risk: prototypeの見た目を忠実に移すことが目的化し、content hierarchyやresponsive安定性を損なう。
+- Recovery / rollback: T-004のcomponent contractとowner visual reviewを優先し、review switcher等のprototype固有実装は移植しない。visual checkpointを単独でrevert可能にする。
+- Risk: Heroのpointer／scroll scriptがmain thread、scroll、focus、Web Vitalsへ悪影響を与える。
+- Recovery / rollback: static layoutをbaselineにし、装飾だけを`requestAnimationFrame`とmedia queryで局所強化する。budget未達ならinteraction checkpointをrevertして静止表現へ戻す。
+- Risk: sticky headerのstate切替でnavigationが重複、不可視、focus不能になる。
+- Recovery / rollback: navigation DOMを1つだけ保持し、stateはclass／data属性による表示変更に限定する。no-JS／focus時は常時利用可能な状態をbaselineにする。
+- Risk: copy refinementが未確認の経歴や誇張を公開contentへ混ぜる。
+- Recovery / rollback: `C-012`とowner発言で確認済みの事実だけを使用し、各copyを最初のcommit前owner review対象として一覧化する。
+
+## Approval gate
+
+- Plan presented: yes
+- Approved by: owner
+- Approved at: 2026-12-03 JST
+- Approval covers: 確認済み事実からのprofile copy、Astro／native CSS／標準Web APIによる実装、local visual確認。2026-12-06にownerが品質環境の軽量化と、今回のcleanupに限るreview省略を追加指示
+- Review waiver: owner approved — 2026-12-06の品質環境cleanupと同一commitに含むsemantic foundationは、ownerの明示指示により独立reviewを省略
+- Separate approval still required for: 各commit、copy／visual／motionのowner判断、push、deploy、外部サービス変更、破壊操作、scope拡張
+
+承認前はapplication code、test、dependency、configurationを変更しない。承認後は、上記commit checkpointを1つずつ実装・検証・独立reviewし、各checkpointのowner approval後にだけcommitして次へ進む。
+
+## Acceptance criteria
+
+- [ ] `/`がHero、About、Freestyle featured work、`/works`導線をbuild時生成し、JavaScript無効でも人物像、代表実績、内部／外部linkを利用できる。
+- [ ] profile copyがUIから分離したschema付きJSONで管理され、現職と現在の活動を中心に、高専／研究歴は最小限の背景としてowner承認される。
+- [ ] C「Kinetic Archive」のlight base、electric blue、限定的な傾き／italic、dark featured sectionが320px、mobile、tablet、desktopでhierarchyと可読性を保つ。
+- [ ] 初期viewportで氏名、職種、About／featured workへの導線が認識でき、通常scrollで次のcontentへ進める。
+- [ ] Freestyleのdesktop／mobile sourceが適切に切り替わり、寸法予約、alt、画像失敗時のtext／link利用を保証する。
+- [ ] primary navigationが単一DOMで、keyboard、direct access、scroll後のcompact state、no-JS、reduced motionの各条件で利用できる。
+- [ ] Heroの装飾輪郭だけがfine pointer／touch scrollへ反応し、titleと操作要素は動かず、reduced motionでは静止する。
+- [x] `npm run check`でPrettier、ESLint、Astro／TypeScript、production buildが成功し、不要なtest／performance dependencyと設定が残らない。
+- [ ] desktop、tablet、mobileのcopy／visual／motionがowner visual reviewを通過する。
+- [ ] task開始baseからのcommit rangeと残存差分を合わせた変更全体が独立reviewを通過し、正本とREADMEが実装結果に同期する。
+
+## Verification
+
+| command / review | result | evidence / limitations |
+| --- | --- | --- |
+| `npm ci` | pass | 2026-12-06: lockfileから394 packagesをclean install。旧構成の834 packagesから440 packages削減。npmはtransitive dependencyのlow severity 1件を報告 |
+| `npm run check` | pass | 2026-12-06: Prettier、ESLint、`astro check` 16 filesで0 diagnostics、`/`、`/works`、`/404.html`のproduction buildが成功 |
+| manual responsive／visual review | not_run | desktop、tablet、mobileのcopy、hierarchy、motionをowner確認予定 |
+| `python3 scripts/check_harness.py --mode project` | pass | 2026-12-06: test suiteを持たない軽量構成へrequired filesを更新し、project mode成功 |
+| cleanup review | not_applicable | 2026-12-06のowner指示により、今回の品質環境cleanupは独立reviewを省略 |
+
+`done`ではresultを`pass`、`passed`、`success`、`not_applicable`のいずれかにする。
+
+## Independent review
+
+- Reviewer context: fresh / no implementation conversation
+- Review range: pending
+- Verdict: not_run
+- 完了値: `pass` または `pass_with_non_blocking_findings`
+- Findings: pending
+- Re-review: pending
+
+## Owner review
+
+- Required: yes
+- Reason: 全commit候補に加え、公開copy、responsive visual、motion、brand表現を人が確認する必要があるため
+- Result: pending
+- 完了値: 全checkpointとvisual判断が承認済みなら`approved`
+
+### Commit review log
+
+| checkpoint | candidate base | independent review | owner result | commit |
+| --- | --- | --- | --- | --- |
+| `feat: トップページ基盤と軽量開発環境を整備` | `b8ad4f9` | not_applicable | approved | self |
+| `feat: トップページのresponsive visualを実装` | pending | not_run | pending | pending |
+| `feat: Heroとnavigationのprogressive enhancementを実装` | pending | not_run | pending | pending |
+
+## Decisions and discoveries
+
+- 最初のproduction vertical sliceは`/`とし、Hero→About→featured work→`/works`導線を端から端まで成立させる。4作品のWorks一覧は次taskへ分離する。
+- T-004 prototypeはvisual判断artifactであり、production component構造やcopyをそのまま正本化しない。
+- 新dependencyと新画像なしで、T-005 foundationと確認済みcaptureだけを使う。
+- profileの表示名、Hero statement、About背景はJSONへ分離する。背景copyは、高専の電子制御専攻と深層学習研究、現在の業務／個人開発という確認済み事実だけを使用する。
+- 2026-12-06のowner指示により、常設品質gateはformat、lint、Astro／TypeScript、production buildへ限定し、unit、interaction、E2E、Lighthouseと関連fixtureを撤去する。
+- Cloudflare公開CLIは通常開発／buildに不要なため`wrangler` dependencyを外し、公開taskで必要になった時点に導入する。static artifact契約の`wrangler.jsonc`は保持する。
+
+## Handoff
+
+- Completed: plan approval、semantic content実装、品質環境の軽量化、clean install、`npm run check`、harness check。
+- Remaining: responsive visual、progressive enhancement。
+- Next action: 現在の候補をcommitし、responsive visual実装へ進む。
+- Do not touch: `/works`本実装、作品detail、production hosting、Netlify、domain／DNS、管理画面、DB、auth、session、CMS、analytics。

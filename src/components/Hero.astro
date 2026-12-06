@@ -1,0 +1,32 @@
+---
+interface Props {
+  displayName: [string, string];
+  role: string;
+  statement: [string, string];
+}
+
+const { displayName, role, statement } = Astro.props;
+---
+
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <p class="eyebrow">Portfolio / 2026—</p>
+  <h1 id="hero-title">
+    {displayName.map((line) => (
+      <span>{line}</span>
+    ))}
+  </h1>
+  <p class="hero__role">{role}</p>
+  <p class="hero__statement">
+    {statement[0]}
+    <br />
+    {statement[1]}
+  </p>
+  <div class="hero__actions">
+    <a class="text-link" href="#about">
+      Explore profile <span aria-hidden="true">↓</span>
+    </a>
+    <a class="text-link" href="#featured">
+      View featured work <span aria-hidden="true">↘</span>
+    </a>
+  </div>
+</section>

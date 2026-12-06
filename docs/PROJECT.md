@@ -1,6 +1,6 @@
 # Futa Sato Portfolio Renewal — Project Control Document
 
-最終更新: 2026-12-03
+最終更新: 2026-12-06
 
 この文書は背景、仕様、設計、phase、意思決定、未解決事項、現在地、task索引の正本です。taskごとの計画と証拠は `docs/tasks/` が所有します。未確認情報は仮説、未決定、要確認として管理します。
 
@@ -11,11 +11,11 @@
 | プロジェクト名 | Futa Sato Portfolio Renewal |
 | 種別 | website |
 | 現在フェーズ | `P4` foundation／implementation |
-| 実行中タスク | なし |
+| 実行中タスク | `T-006`（in_progress） |
 | 次のreadyタスク | なし |
 | blocker | なし |
-| 最終検証 | 2026-12-03: T-005開始baseからの変更全体を独立再reviewし、Lighthouse中央値判定とharness fixtureの状態依存を修正後、findingなしで`pass` |
-| 次に行うこと | application foundation上で最初に実装するvertical sliceを次taskとして計画する |
+| 最終検証 | 2026-12-06: clean install後、Prettier、ESLint、Astro／TypeScript 16 files、3 routeのproduction build、harness checkが成功 |
+| 次に行うこと | lightweight foundationのcommit後、トップページのresponsive visual実装へ進む |
 
 ## 1. Background and problem
 
@@ -50,11 +50,12 @@
 | C-017 | 確認済み | hostingは無料枠で運用できることを必須とし、deploy serverへ費用をかけない。独自domainは現時点では必須にせず、必要になった場合に別途取得を検討する | 2026-11-19のowner回答 | 確認済み |
 | C-018 | 確認済み | 新サイトにaccess analyticsは導入しない | 2026-11-19のowner回答 | 確認済み |
 | C-019 | 確認済み | 公開pageのaccessibility基準としてWCAG 2.2 AAを採用する | 2026-11-19のowner承認 | 確認済み |
-| C-020 | 確認済み | performance budgetは主要pageのmobile Lighthouse Performance 90以上、LCP 2.5秒以下、INP 200ms以下、CLS 0.1以下とする | 2026-11-19のowner承認。`web.dev/articles/vitals`、`web.dev/codelabs/measuring-inp`、`developer.chrome.com/docs/lighthouse/performance/performance-scoring`を確認 | 確認済み |
+| C-020 | 確認済み | performance budgetは主要pageのmobile Lighthouse Performance 90以上、LCP 2.5秒以下、INP 200ms以下、CLS 0.1以下とする | 2026-11-19のowner承認。2026-12-06に常設計測を過剰と判断しC-025で置換 | superseded |
 | C-021 | 確認済み | frameworkとhostingはvisual／interaction要件を先に決めてから選ぶ。Astro、Next.js、Void、Cloudflare、Vercel等を現時点で固定しない | 2026-11-19のowner回答 | 確認済み |
 | C-022 | 確認済み | ownerは職務でNext.jsを使用しており、独自抽象より標準的なWeb APIに近い開発にも関心がある。ただし必須条件ではなく選定軸の一つとする | 2026-11-19のowner回答 | 確認済み |
 | C-023 | 確認済み | 将来、認証付き管理画面からWorksをDBへ投稿し、再buildで公開側へ静的反映する発展案がある。投稿頻度は低く、即時反映は不要 | 2026-11-19のowner回答 | 確認済み |
 | C-024 | 確認済み | 初回releaseは公開ポートフォリオと見た目の完成を優先し、管理画面、DB、session、monorepo化は後続候補とする | 2026-11-19のowner回答 | 確認済み |
+| C-025 | 確認済み | 個人開発として開発環境を軽量化し、常設gateはformat、lint、Astro／TypeScript、production buildに限定する。unit、interaction、E2E、Lighthouse等は具体的な必要性が生じた場合だけ追加する | 2026-12-06のowner指示 | 確認済み |
 
 ## 2. Outcomes, scope, and success
 
@@ -70,7 +71,7 @@
 | --- | --- | --- | --- | --- | --- |
 | K-001 | 理解可能性 | 未計測 | 実装に関与していない対象engineer 3名中2名以上が、5分間の自由探索後に、現職／活動、強み2点、代表Works 2件を補足説明なしで回答できる | 下記共通review contractの質問と回答記録 | design承認時とrelease前 |
 | K-002 | 能力の証拠性 | 未計測 | 同3名中2名以上が、デザイン力と開発力について各1件以上の具体的根拠を挙げ、「さらに詳しく見る価値」を5段階中4以上と評価する | 下記共通review contractの根拠、評価、理由を記録 | design承認時とrelease前 |
-| K-003 | 主要品質gate | 未整備 | accessibility、performance、build、主要journeyの承認済み基準を満たす | 自動検証と手動review | release候補ごと |
+| K-003 | 主要品質gate | 未整備 | accessibility、performance、build、主要journeyの承認済み基準を満たす | static機械検証と必要範囲の手動review | release候補ごと |
 | K-004 | 更新可能性 | 手順なし | READMEと正本からlocal検証とpreviewを再現できる | clean environmentで確認 | foundation完了時 |
 | K-005 | 探索性 | 未計測 | 同3名中2名以上が、5分間の自由探索でAboutと2件以上のWorksへ到達し、実装または表現上の発見を1件以上説明できる | 下記共通review contractの観察記録 | IA承認時とrelease前 |
 
@@ -125,12 +126,12 @@ K-001、K-002、K-005は、実装に関与していないWeb engineer 3名を対
 
 | ID | 属性 | 基準／予算 | 検証方法 | 適用範囲 |
 | --- | --- | --- | --- | --- |
-| QR-001 | accessibility | WCAG 2.2 AA。keyboard操作、focus visibility、semantic structure、contrast、accessible name、motion代替を含む | static、interaction、keyboard、screen reader、manual visual確認 | 公開page |
-| QR-002 | performance | production buildの主要pageでmobile Lighthouse Performance 90以上、TBT 200ms以下、LCP 2.5秒以下、CLS 0.1以下。主要interactionをすべて実行したlab sessionのINP 200ms以下。motion／演出を含めて予算内に収める | Lighthouseは同一環境で3回計測した中央値。INPはtest session限定で注入する`web-vitals` attributionにより、固定した主要interactionを各session 1回以上実行する5 sessionの最大値を測る。Chrome version、mobile CPU／network条件、route、interactionはfoundation taskで固定する。CrUX field dataが得られる場合はmobile／desktop別75 percentileも参考確認する | 主要route／主要interaction |
+| QR-001 | accessibility | WCAG 2.2 AA。keyboard操作、focus visibility、semantic structure、contrast、accessible name、motion代替を含む | Astro static診断と実装時の手動keyboard／screen reader／visual確認 | 公開page |
+| QR-002 | performance | static output、画像寸法予約、不要なclient dependencyを避ける。定量計測が必要になった場合だけ対象と基準を定めて追加する | production build、asset／client script review、必要時の一時計測 | 主要route／主要interaction |
 | QR-003 | security/privacy | secretをclientやGitへ含めず、access analytics、分析用Cookie、tracking scriptを導入しない。個人メールアドレスを直接掲載しない | dependency、headers、data flow／public content review | buildと公開環境 |
 | QR-004 | reliability/recovery | previewと直前正常版へのrollback方法を持つ | release rehearsal | hosting／deployment |
-| QR-005 | compatibility | smartphone／tablet／PC。release時点のChrome、Edge、Firefox、Safari、iOS Safari、Android Chromeの現行stableを対象とし、legacy browserは保証しない | 自動browser matrixと代表実機確認 | 主要journey |
-| QR-006 | motion | 表現と探索のため積極的に使用できるが、`prefers-reduced-motion`で非本質motionを抑制し、motionなしでも同じ情報と操作を提供する。操作待ち、focus阻害、scroll hijackを必須にしない | interaction test、reduced-motion E2E、manual review | 全public experience |
+| QR-005 | compatibility | smartphone／tablet／PC。release時点のChrome、Edge、Firefox、Safari、iOS Safari、Android Chromeの現行stableを対象とし、legacy browserは保証しない | 実装時とrelease前の代表browser／実機確認 | 主要journey |
+| QR-006 | motion | 表現と探索のため積極的に使用できるが、`prefers-reduced-motion`で非本質motionを抑制し、motionなしでも同じ情報と操作を提供する。操作待ち、focus阻害、scroll hijackを必須にしない | code reviewと手動reduced-motion確認 | 全public experience |
 
 ### 4.3 Harness template requirements
 
@@ -139,7 +140,7 @@ K-001、K-002、K-005は、実装に関与していないWeb engineer 3名を対
 | HR-001 | 正本の責務を一元化する | project context／spec／task索引は `docs/PROJECT.md`、task詳細／証拠は `docs/tasks/` が所有する |
 | HR-002 | 常時規約と反復手順を分離する | `AGENTS.md`が短い入口、`.agents/skills/`が必要時に読む工程を所有する |
 | HR-003 | 仕様駆動で進行する | 全実装taskが仕様ID、scope、plan、承認、受け入れ条件、検証、review分類を持つ |
-| HR-004 | 独立reviewを必須化する | 各commit前に実装会話を継承しないreviewerが現在のHEADとcommit候補の未commit差分を確認し、task完了前にはtask開始baseから最終HEADまでの変更全体も確認する |
+| HR-004 | 独立reviewを必須化する | 各commit前に実装会話を継承しないreviewerが現在のHEADとcommit候補の未commit差分を確認し、task完了前にはtask開始baseから最終HEADまでの変更全体も確認する。ownerが特定checkpointだけ明示的に省略した場合はscopeと理由をtaskへ記録する |
 | HR-005 | commit前にowner reviewを必須化する | 各commit候補で変更／作成／削除fileと目的、検証、独立review、commit予定message、影響を提示し、ownerの明示的なOK後にだけcommitする |
 | HR-006 | 技術選定を固定しない | framework、hosting、CMS、test製品を要件から選定する |
 | HR-007 | projectを検証できる | validatorがplaceholder、未登録文書、索引不整合を検出する |
@@ -207,7 +208,7 @@ K-001、K-002、K-005は、実装に関与していないWeb engineer 3名を対
 
 - portfolio要件と品質属性への適合。
 - 静的配信、SSR、client JavaScriptの必要量。
-- content更新、preview、test、build、rollbackの再現性。
+- content更新、preview、機械検証、build、rollbackの再現性。
 - 個人運用での保守負荷、security、vendor lock-in。通常運用、preview、必要なbuild／配信量を無料枠内で賄え、意図しない課金を避けられること。
 - ownerの経験、学習価値、長期的なecosystem。
 - `Request`／`Response`、`fetch`等の標準Web APIへ近い実装経験を得られるか。framework固有抽象とのtrade-off。
@@ -221,7 +222,7 @@ K-001、K-002、K-005は、実装に関与していないWeb engineer 3名を対
 
 | 候補 | 適合性 | 判断 |
 | --- | --- | --- |
-| Node.js 26.13.1 LTS + npm | 高 | Astro、Storybook、axe、Vitest等のNode engineを満たし、2029年4月までのsupport予定がある。`.node-version`でfnmのruntimeを固定し、Node同梱npmと`package-lock.json`／`npm ci`で再現可能なinstallを作るため採用 |
+| Node.js 26.13.1 LTS + npm | 高 | Astroと品質gateのNode engineを満たし、2029年4月までのsupport予定がある。`.node-version`でfnmのruntimeを固定し、Node同梱npmと`package-lock.json`／`npm ci`で再現可能なinstallを作るため採用 |
 | Node.js 24 LTS + npm | 高 | 現行toolchainを満たすが、26よりsupport期間が短い。新規foundationで古いLTSを選ぶ固有利益がないため不採用 |
 | Node.js + pnpm／Yarn | 中 | workspaceや大規模dependencyで利点があるが、本projectは単一packageでありpackage manager自体の導入・version管理を増やす利益がないため不採用 |
 | Bun／Deno | 低 | 今回採用するAstro／quality toolchainの公開contractがNode engineを基準にしている。runtime置換の検証負荷に対するproduct上の利益がないため比較対象から除外 |
@@ -244,16 +245,14 @@ K-001、K-002、K-005は、実装に関与していないWeb engineer 3名を対
 | styling | native CSS、custom properties、cascade layers、Astro scoped styles | Tailwindはutility contract、Sassはcompile dependencyを増やす。現在のCSSで要件を満たせ、visual実装自体を作品として示せるためbaselineにしない | `FR-005`、`QR-002`、`QR-006`の自由度とclient JavaScript予算 |
 | motion | CSS／Web Animations API | Heroのpointer／scroll responseは標準client scriptとCSS変数で実装する。Motionはsequence、spring、SVG path等の不足が実装時に立証された場合だけ別途追加し、GSAPは初回releaseへ含めない | `FR-006`、`QR-001`、`QR-006`のprogressive enhancementとreduced motion |
 
-#### Test toolchain
+#### Development quality gate
 
-| layer／必要条件 | 採用 | 代替と不採用理由 | 公式根拠 |
+| 必要条件 | 採用 | 方針 | 根拠 |
 | --- | --- | --- | --- |
-| Astro／TypeScript／contentのstatic contract | `astro check`、TypeScript、ESLint、Prettier | `tsc`単独では`.astro` fileのdiagnosticを保証しない。formatter／lintは型検査と責務が異なるため併用 | Astro testing／type checking、`@astrojs/check` package contract |
-| Vite変換と同じ条件のpure logic test | Vitest | `node:test`は追加dependency不要だが、Astroの`getViteConfig()`と同じ変換pipelineを共有しない。Jestは別のtransform設定が必要 | Astro testing guide、Vitest Why、Node test runner |
-| componentのisolated state／interaction | Storybook + Vitest addon + Playwright Chromium | Hero、Navigation、Works item、Social linksをstoryで確認し、`play`関数でcomponent単位のkeyboard／pointer／stateを検証する。Astro integrationはcommunity-maintainedのためfoundationでscoped CSSとclient scriptの再現性を先に確認する | Storybook interaction testing、Vitest addon、supported frameworks |
-| 3 engine、mobile、keyboard／focus／motionのbrowser test | Playwright | CypressもAstroの選択肢だが、`QR-005`が必要とするChromium／Firefox／WebKitとmobile profileを単一project matrixで直接構成できるPlaywrightを優先 | Astro testing guide、Playwright browsers／emulation |
-| 実page状態の自動a11y scan | `@axe-core/playwright` + manual review | Lighthouse accessibilityだけでは操作後の各状態を任意のPlaywright stepでscanするcontractを作りにくい。自動scanだけでWCAG適合は主張しない | DequeのPlaywright integration |
-| repeat可能なperformance budget | Lighthouse CI + test session限定`web-vitals` | raw Lighthouseの単発実行はvariance低減とCI assertionが不足する。LighthouseはINPをlabで直接保証しないため固定interactionの`web-vitals`を補完し、計測codeは公開artifactへ含めない | Lighthouse CI assertions／multiple runs、`QR-002`計測contract |
+| formatter | Prettier | 実装後に適用し、commit前に差分を検査する | repositoryのformat contract |
+| lint | ESLint | JavaScript／TypeScript／Astroの静的問題を検出する | repositoryのlint contract |
+| Astro／TypeScript／content | `astro check` | `.astro`、TypeScript、Content Collections schemaをまとめて検証する | Astro type checking contract |
+| production artifact | `astro build` | commit前にstatic production buildが完了することを必須にする | Astro static output contract |
 
 #### Hosting comparison
 
@@ -267,7 +266,7 @@ K-001、K-002、K-005は、実装に関与していないWeb engineer 3名を対
 
 ### 7.3 Decision state
 
-初回releaseのapplication modelは、全pageをbuild時に生成するstatic-firstとする。server runtime、API、DB、認証は持たせず、将来の管理画面は別段階で再評価する。application frameworkはAstroを採用し、static prerenderを基礎にHero等の必要箇所だけをAstro component内のprocessed client scriptで局所強化する。React／Vue等のclient UI frameworkと`client:*` hydrationは導入しない。公開contentはJSONへ統一し、Astro Content Collectionsのschemaでbuild時に検証する。stylingはnative CSS、motionはCSS／Web Animations APIをbaselineとする。runtimeは`.node-version`で固定したNode.js 26.13.1 LTS、package managerはnpmとする。quality toolchainは上表のstatic check、Vitest、Storybook、Playwright、axe、Lighthouse CIを採用する。hostingはCloudflare Workers Static Assets＋Workers Buildsとし、static `dist/`を配信する。application dependencyのexact versionはfoundationで互換性を確認して固定する。
+初回releaseのapplication modelは、全pageをbuild時に生成するstatic-firstとする。server runtime、API、DB、認証は持たせず、将来の管理画面は別段階で再評価する。application frameworkはAstroを採用し、static prerenderを基礎にHero等の必要箇所だけをAstro component内のprocessed client scriptで局所強化する。React／Vue等のclient UI frameworkと`client:*` hydrationは導入しない。公開contentはJSONへ統一し、Astro Content Collectionsのschemaでbuild時に検証する。stylingはnative CSS、motionはCSS／Web Animations APIをbaselineとする。runtimeは`.node-version`で固定したNode.js 26.13.1 LTS、package managerはnpmとする。常設quality gateはPrettier、ESLint、`astro check`、`astro build`だけとし、追加test／計測は具体的な必要性が生じた場合に導入する。hostingはCloudflare Workers Static Assets＋Workers Buildsとし、static `dist/`を配信する。
 
 ## 8. Architecture and contracts
 
@@ -295,7 +294,7 @@ K-001、K-002、K-005は、実装に関与していないWeb engineer 3名を対
 | D-001 | Works | JSON entryをAstro Content Collections schemaで検証し、ID、表示順、summary、role、technology、optional links、media参照を持つ | 将来DB化する場合のmigration schema |
 | D-002 | profile／site／external links | JSONをschemaで検証し、必須値、URL、公開可否を持つ。未設定serviceをrenderしない | 将来追加するZenn／Qiita等の実URL |
 | D-003 | image metadata | JSONに用途、source、幅、高さ、alt／decorative区分を持たせ、欠落をbuildで検出する | foundationでのasset pipelineと最終format |
-| D-004 | build artifact | Astroのstatic `dist/`。build失敗時はproductionを変更せず、branch Previewで検証し、直前正常versionへrollbackできる | foundationでversion skewを測るartifact testとrelease script |
+| D-004 | build artifact | Astroのstatic `dist/`。build失敗時はproductionを変更せず、branch Previewで検証し、直前正常versionへrollbackできる | release前のPreview確認とrollback手順 |
 
 ## 9. Experience and design system
 
@@ -344,7 +343,7 @@ motionはeditorial kineticを主軸にし、大きな文字とsection transition
 
 ### 9.4 Component contracts
 
-| ID | component | responsibility | states / variants | accessibility | story/test | 状態 |
+| ID | component | responsibility | states / variants | accessibility | 確認観点 | 状態 |
 | --- | --- | --- | --- | --- | --- | --- |
 | UI-001 | primary navigation | top／About／Works／GitHubへの移動 | hero minimal、sticky compact、current、focus | semantic `nav`、単一DOM、skip link、keyboard、focus visibility | direct access、scroll、Tab、reduced motion | approved contract |
 | UI-002 | Hero | 人物名、職種、探索開始を初期viewportで伝える | desktop／touch／reduced motion | title文字は固定。輪郭図形はdecorativeで`aria-hidden`。主要linkは常時操作可能 | pointer、touch scroll、reduced motion、no-JS | approved contract |
@@ -360,36 +359,30 @@ motionはeditorial kineticを主軸にし、大きな文字とsection transition
 
 ## 10. Verification strategy
 
-品質gateとtest layerは確定済みで、exact package versionと実行scriptはfoundationで互換性を確認して固定する。
+個人開発として継続しやすい軽量な機械検証を常設し、必要性が具体化していないtest layerや計測環境は維持しない。
 
 ### 10.1 Test layers
 
-| layer | 保証するもの | 対象外 | command / environment |
+| layer | 保証するもの | 対象外 | command |
 | --- | --- | --- | --- |
-| static | format、lint、framework／TypeScript、content schema、link／asset contract | browser behavior | framework選定後にtypecheck／lint／format／content validationをfoundationでscript化 |
-| unit | data mapping、order／ID uniqueness、link visibility、motion policy等のpure logic | real browser layout | Vitest、Node environment |
-| interaction | component単位のkeyboard／pointer、role、focus、navigation state、reduced motion | page間journey、3 engine互換性 | Storybook storyの`play`関数をVitest addon＋Playwright Chromiumで実行 |
-| integration | build済みroute、metadata、asset、404、security header、content→UI境界 | production service account | production buildをlocal previewで検証 |
-| E2E | 主要journeyとbrowser compatibility | exhaustive edge cases | Playwright Chromium／Firefox／WebKit、Mobile Chrome／Mobile Safari。代表実機を補完 |
-| accessibility | 自動検出可能なWCAG違反、keyboard、focus、screen reader理解 | visual／認知上の全問題 | `@axe-core/playwright`とmanual review。自動scanだけでWCAG適合を主張しない |
-| performance | Lighthouse、TBT、LCP、CLS、lab INP、asset／JavaScript予算 | 実trafficのfield保証 | Lighthouse CIを3回、test session限定`web-vitals`を5 session。`QR-002`の固定条件に従う |
-| visual/manual | visual、content、brand、responsive、実機特性 | 自動判定可能な挙動 | owner review、screenshot差分、代表実機確認 |
+| format | repository全体の表記統一 | correctness、runtime behavior | `npm run format`／`npm run check:format` |
+| lint | JavaScript、TypeScript、Astroの静的問題 | browser固有挙動 | `npm run lint` |
+| Astro／TypeScript | `.astro`、TypeScript、Content Collectionsの型とschema | visual、実browser interaction | `npm run check:astro` |
+| production build | static routeとproduction bundleの生成可否 | production hosting状態 | `npm run build` |
+| manual | visual、copy、responsive、keyboard、motion、代表browser | 継続的な自動回帰保証 | 実装時とrelease前に必要範囲だけ確認 |
+
+unit、interaction、E2E、automatic accessibility scan、Lighthouse等は常設しない。具体的なfailure riskが発生し、最小のstatic checkやbuildで保証できない場合に、対象を限定して追加する。
 
 ### 10.2 Standard commands
 
 | intent | command | CIでも同一か | 備考 |
 | --- | --- | --- | --- |
 | harness check | `python3 scripts/check_harness.py --mode project` | yes | 現時点の統合check |
-| harness unit test | `python3 -m unittest scripts/test_check_harness.py` | yes | project modeの進行gateを回帰検証 |
 | install | `npm ci` | yes | `.node-version`、`package-lock.json`と一致しないinstallを失敗させる |
-| develop | `npm run dev`（foundationで定義） | no | Astro development server |
-| Storybook | `npm run storybook`（foundationで定義） | no | isolated component review |
-| static check | `npm run check`（foundationで定義） | yes | format、lint、Astro／TypeScript、content schemaを集約する |
-| unit／Storybook interaction | `npm test`（foundationで定義） | yes | VitestとStorybook Vitest addonを集約する |
-| browser | `npm run test:e2e`（foundationで定義） | yes | 3 engine、mobile、keyboard、JavaScript無効、reduced motionを保証する |
-| performance | `npm run performance`（foundationで定義） | CI／local同条件 | Lighthouseとlab INPの計測contractを維持する |
-| build | `npm run build`（foundationで定義） | yes | Cloudflareへ渡すstatic `dist/`を生成する |
-| integrated check | `npm run check:all`（foundationで定義） | yes | static、unit、Storybook、build、browser、performanceをriskに応じて集約する |
+| develop | `npm run dev` | no | Astro development server |
+| format apply | `npm run format` | no | Prettierを適用する |
+| commit gate | `npm run check` | yes | format確認、lint、Astro／TypeScript、production buildを順に実行する |
+| build | `npm run build` | yes | Cloudflareへ渡すstatic `dist/`を生成する |
 
 ### 10.3 Review policy
 
@@ -419,7 +412,7 @@ motionはeditorial kineticを主軸にし、大きな文字とsection transition
 
 Workers Buildsのbuild／test／deploy失敗時はactive productionを変更しない。公開後に問題が見つかった場合はCloudflare dashboardまたはWranglerから直前正常versionへrollbackし、smoke test後に通常の自動deployを再開する。Free build 3,000分／月を使い切った場合は新規releaseを停止して既存productionを維持し、local `npm ci`／`npm run build`後のdirect deploy、または同じ`dist/`を配信できるGitHub Pages等への移行を復旧経路とする。
 
-Cloudflareは100% deployとrollbackでも数秒の伝播中にHTMLとassetのversion skewが起こり得る。foundationではproduction artifactを使ってcritical CSS／scriptのinline化または旧assetを保持するbridge releaseを比較し、通常deployとrollbackの両方向で404を避けるrelease contractをtestする。全拠点への伝播完了を機械的に証明できない短時間のresidual riskはrelease evidenceへ明記する。
+Cloudflareは100% deployとrollbackでも数秒の伝播中にHTMLとassetのversion skewが起こり得る。release前にproduction artifactとPreviewを確認し、通常deployとrollbackの両方向で旧asset参照による404 riskを評価する。全拠点への伝播完了を機械的に証明できない短時間のresidual riskはrelease evidenceへ明記する。
 
 ### GitHub repository settings
 
@@ -436,7 +429,7 @@ Cloudflareは100% deployとrollbackでも数秒の伝播中にHTMLとassetのver
 | P1 | product discovery | users、journeys、content、移行対象、成功条件のowner承認 | done |
 | P2 | technology／architecture | design要件に基づくstack、hosting、boundaries、spikeの承認 | done |
 | P3 | experience／design system | IA、visual direction、motion／interaction、component contractの承認 | done |
-| P4 | foundation／implementation | development、tests、previewとvertical slicesの成立 | ready |
+| P4 | foundation／implementation | development、機械検証、previewとvertical slicesの成立 | ready |
 | P5 | system verification／release | 品質gate、rollback、owner release承認 | planned |
 
 ### 12.2 Dependency order
@@ -452,6 +445,7 @@ Cloudflareは100% deployとrollbackでも数秒の伝播中にHTMLとassetのver
 | T-003 | P2 | 技術スタックと公開基盤を選定する | `docs/tasks/T-003-technology-selection.md` | done | required |
 | T-004 | P3 | 情報設計とvisual directionを確定する | `docs/tasks/T-004-experience-design.md` | done | required |
 | T-005 | P4 | application foundationを構築する | `docs/tasks/T-005-application-foundation.md` | done | required |
+| T-006 | P4 | トップページのvertical sliceを実装する | `docs/tasks/T-006-home-page-vertical-slice.md` | in_progress | required |
 
 ## 13. Decision log
 
@@ -472,12 +466,13 @@ Cloudflareは100% deployとrollbackでも数秒の伝播中にHTMLとassetのver
 | ADR-013 | architecture | 初回releaseのapplication frameworkにAstroを採用する | static prerender、client JavaScriptの局所化、schema付きlocal contentが承認済みexperience／performance要件へ直接適合し、Next.jsやVoidのfull-stack layerを初回releaseへ持ち込まずに済むため | 2026-11-21 | approved |
 | ADR-014 | data | About、Works、外部profile等の公開contentをJSONへ分離し、Astro Content Collectionsのschemaで検証する | 初回releaseにはrich textやdetail pageがなく、ownerがsource codeから更新しやすい単純な構造化形式で十分なため | 2026-11-21 | approved |
 | ADR-015 | frontend | stylingはnative CSS、motionはCSS／Web Animations APIをbaselineとし、Motionは不足が立証された場合だけ追加する | 承認済みvisualとHero interactionを標準Web機能で表現でき、client dependencyとJavaScript budgetを抑えながら実装自体を作品として示せるため | 2026-11-21 | approved |
-| ADR-016 | quality | StorybookとStorybook interaction testを採用し、Playwright E2Eと責務を分ける | 制作物であるUI componentをisolated stateで確認・共有し、component interactionとpage全体のcross-browser journeyを異なるtest layerで保証するため | 2026-11-22 | approved |
+| ADR-016 | quality | StorybookとStorybook interaction testを採用し、Playwright E2Eと責務を分ける | 制作物であるUI componentをisolated stateで確認・共有し、component interactionとpage全体のcross-browser journeyを異なるtest layerで保証するため。ADR-022で置換 | 2026-11-22 | superseded |
 | ADR-017 | frontend | 初回releaseはReact／Vue等を導入せず、Astro componentと標準client scriptでUIを実装する | 承認済みinteractionは局所的でUI frameworkのstate modelを必要とせず、client JavaScriptと抽象を最小化できるため | 2026-11-22 | approved |
 | ADR-018 | toolchain | Node.js 26.13.1 LTSを`.node-version`で固定し、npm、`package-lock.json`、`npm ci`を使用する | fnmでlocal runtimeを再現でき、単一packageでは追加package managerなしにlockfileとclean install contractを持てるため | 2026-11-22 | approved |
-| ADR-019 | quality | static check、Vitest、Storybook interaction test、Playwright E2E、axe、Lighthouse CIをtest toolchainとして採用する | content／logic、isolated component、cross-browser journey、accessibility、performanceを責務別の最小test layerで保証するため | 2026-11-22 | approved |
+| ADR-019 | quality | static check、Vitest、Storybook interaction test、Playwright E2E、axe、Lighthouse CIをtest toolchainとして採用する | content／logic、isolated component、cross-browser journey、accessibility、performanceを責務別に保証するため。個人開発には過剰だったためADR-022で置換 | 2026-11-22 | superseded |
 | ADR-020 | delivery | Cloudflare Workers Static Assets＋Workers Buildsを初回releaseのhosting／build基盤に採用する | static request無料・無制限、Free build 3,000分／月、branch Preview、直近100 versionsへのrollbackを満たし、static `dist/`の移植性も保てるため | 2026-11-22 | approved |
 | ADR-021 | delivery | `main`以外はWorkers Previewを自動更新し、required check済みPRを`main`へmergeした後にproductionを自動deployする | branchでreview可能なartifactを確認し、mergeをproduction変更の明確なgateにしながら手動deploy忘れを防ぐため | 2026-11-22 | approved |
+| ADR-022 | quality | 常設gateをPrettier、ESLint、`astro check`、`astro build`へ限定し、unit、interaction、E2E、axe、Lighthouse等は必要性が具体化した場合だけ追加する | 個人開発の保守負荷に対してtest／計測環境が過剰であり、コーディング後の機械検証を軽量かつ継続可能にするため | 2026-12-06 | approved |
 
 ## 14. Open questions and risks
 

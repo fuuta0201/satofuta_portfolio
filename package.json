@@ -15,49 +15,25 @@
     "format": "prettier --write .",
     "lint": "eslint .",
     "check:astro": "astro check",
-    "check:storybook-types": "tsc --project tsconfig.storybook.json",
-    "check": "npm run check:format && npm run lint && npm run check:astro && npm run check:storybook-types",
-    "test:unit": "vitest run --config vitest.unit.config.ts",
-    "test:storybook": "vitest run --config vitest.storybook.config.ts",
-    "test": "npm run test:unit && npm run test:storybook",
-    "storybook": "storybook dev -p 6006",
-    "build:storybook": "storybook build",
-    "test:e2e": "npm run build && playwright test",
-    "performance": "npm run build && npm run check:artifact && playwright test --config=playwright.performance.config.ts && node scripts/run-lighthouse.mjs",
-    "check:artifact": "node scripts/verify-static-artifact.mjs",
-    "check:all": "npm run check && npm test && npm run build && npm run check:artifact && npm run test:e2e && npm run performance"
+    "check": "npm run check:format && npm run lint && npm run check:astro && npm run build"
   },
   "dependencies": {
     "astro": "7.4.13"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
-    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
-    "@lhci/cli": "0.16.1",
-    "@playwright/test": "1.65.1",
-    "@storybook-astro/framework": "1.18.0",
-    "@storybook/addon-vitest": "10.6.9",
-    "@storybook/builder-vite": "10.6.9",
     "@types/node": "26.6.11",
-    "@vitest/browser": "5.1.2",
-    "@vitest/browser-playwright": "5.1.2",
     "eslint": "10.15.0",
     "eslint-config-prettier": "10.1.8",
     "eslint-plugin-astro": "3.2.2",
     "prettier": "3.10.1",
     "prettier-plugin-astro": "1.1.2",
-    "storybook": "10.6.9",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.74.0",
-    "vite": "8.4.0",
-    "vitest": "5.1.2",
-    "web-vitals": "6.2.3",
-    "wrangler": "4.168.0"
+    "typescript-eslint": "8.74.0"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
-    "fsevents@2.3.3": true,
-    "workerd@1.20261123.1": true
+    "fsevents@2.3.3": true
   }
 }

@@ -10,7 +10,7 @@
 | Owner review | required — 全commit候補でfile単位の目的、検証、独立review、影響をownerが確認するため |
 | Plan approval | approved |
 | Review base | `107f6e6` |
-| Review head | self |
+| Review head | `b8ad4f9` |
 
 ## 目的
 
@@ -139,7 +139,7 @@ Astro static application、schema付きcontent、native CSS、test toolchain、C
 ## Independent review
 
 - Reviewer context: fresh / no implementation conversation
-- Review range: `107f6e6..self` + remaining uncommitted diff
+- Review range: `107f6e6..b8ad4f9` + remaining uncommitted diff
 - Verdict: pass
 - 完了値: `pass` または `pass_with_non_blocking_findings`
 - Findings: Medium 2件。Lighthouse CIの既定`optimistic`集約を`median`と設定contract testへ修正。harness unitのT-005 fixtureをlive status非依存のnormalizerと3状態回帰testへ修正
@@ -161,7 +161,7 @@ Astro static application、schema付きcontent、native CSS、test toolchain、C
 | `feat: schema付きcontentとstatic routeの基盤を追加` | `9905329` | pass | approved | `c5155b0` |
 | `test: component interaction test基盤を追加` | `c5155b0` | pass | approved | `ce6ff62` |
 | `test: browserと品質検証の基盤を追加` | `ce6ff62` | pass | approved | `b2828c7` |
-| `docs: application foundationの検証結果を記録` | `b2828c7` | pass | approved | self |
+| `docs: application foundationの検証結果を記録` | `b2828c7` | pass | approved | `b8ad4f9` |
 
 ## Decisions and discoveries
 

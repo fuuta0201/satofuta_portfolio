@@ -57,11 +57,15 @@ export const workSchema = z.object({
 export const profileSchema = z.object({
   id: z.literal("profile"),
   name: z.string().min(1),
+  displayName: z.tuple([z.string().min(1), z.string().min(1)]),
   role: z.string().min(1),
+  heroStatement: z.tuple([z.string().min(1), z.string().min(1)]),
   headline: z.string().min(1),
   introduction: z.string().min(1),
+  background: z.string().min(1),
   interests: z.array(z.string().min(1)).min(1),
   socialLinks: z.array(externalLinkSchema),
 });
 
 export type Work = z.infer<typeof workSchema>;
+export type Profile = z.infer<typeof profileSchema>;

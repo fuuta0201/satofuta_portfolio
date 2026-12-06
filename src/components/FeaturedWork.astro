@@ -1,0 +1,46 @@
+---
+import type { Work } from "@/content/schema";
+import ExternalLink from "./ExternalLink.astro";
+import WorkMedia from "./WorkMedia.astro";
+
+interface Props {
+  work: Work;
+}
+
+const { work } = Astro.props;
+const publicLinks = work.links.filter((link) => link.isPublic);
+---
+
+<section
+  class="featured section section--dark"
+  id="featured"
+  aria-labelledby="featured-title"
+>
+  <p class="section-index">02 / Featured work</p>
+  <div class="featured__copy">
+    <p class="eyebrow">{work.type}</p>
+    <h2 id="featured-title">{work.title}</h2>
+    <p>{work.summary}</p>
+    <dl class="featured__metadata">
+      <div>
+        <dt>Role</dt>
+        <dd>{work.role.join(" / ")}</dd>
+      </div>
+      {work.year && (
+        <div>
+          <dt>Year</dt>
+          <dd>{work.year}</dd>
+        </div>
+      )}
+    </dl>
+    <div class="link-row">
+      {publicLinks.map((link) => (
+        <ExternalLink {...link} />
+      ))}
+      <a href="/works">
+        All works <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+  <WorkMedia media={work.media} />
+</section>

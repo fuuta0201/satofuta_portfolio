@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import type { Work } from "./schema";
+import type { Profile, Work } from "./schema";
 
 interface WorkEntry {
   id: string;
@@ -9,10 +9,7 @@ interface WorkEntry {
 
 interface ProfileEntry {
   id: string;
-  data: {
-    id: string;
-    socialLinks: Array<{ service: string; isPublic: boolean }>;
-  };
+  data: Profile;
 }
 
 const requiredWorkContracts = new Map<

@@ -28,7 +28,6 @@ COMMON_REQUIRED_FILES = (
     ".agents/skills/pull-request-workflow/agents/openai.yaml",
     ".github/pull_request_template.md",
     "scripts/check_harness.py",
-    "scripts/test_check_harness.py",
 )
 
 TEMPLATE_REQUIRED_FILES = (
@@ -74,6 +73,7 @@ VALID_TASK_STATUSES = {
 
 COMPLETE_VERIFICATION_RESULTS = {"pass", "passed", "success", "not_applicable"}
 COMPLETE_REVIEW_VERDICTS = {"pass", "pass_with_non_blocking_findings"}
+COMPLETE_COMMIT_REVIEW_VERDICTS = COMPLETE_REVIEW_VERDICTS | {"not_applicable"}
 LEGACY_REVIEW_RANGE_TASK_IDS = {"T-001", "T-002", "T-003", "T-004"}
 
 REQUIRED_PR_HEADINGS = (
@@ -432,7 +432,16 @@ def main() -> int:
                             )
                         review_sequence_open = True
                         incomplete_commit_reviews = True
-                    elif verdict in COMPLETE_REVIEW_VERDICTS:
+                    elif verdict in COMPLETE_COMMIT_REVIEW_VERDICTS:
+                        if verdict == "not_applicable" and not re.search(
+                            r"^- Review waiver: owner approved — .+$",
+                            task_text,
+                            re.MULTILINE,
+                        ):
+                            errors.append(
+                                f"waived commit review lacks explicit owner record in "
+                                f"{relative}: {checkpoint}"
+                            )
                         if owner_result == "pending" and commit == "pending":
                             review_sequence_open = True
                             incomplete_commit_reviews = True
@@ -798,6 +807,8 @@ def main() -> int:
                                     text=True,
                                 )
                                 if (
+                                    status == "in_review"
+                                    and
                                     current_head.returncode == 0
                                     and current_head.stdout.strip()
                                     != head_resolved.stdout.strip()

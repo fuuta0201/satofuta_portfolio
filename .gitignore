@@ -1,14 +1,9 @@
 __pycache__/
 *.py[cod]
 
-# Generated application and test artifacts
+# Generated application artifacts
 dist/
 node_modules/
-storybook-static/
-coverage/
-playwright-report/
-test-results/
-.lighthouseci/
 
 # Local configuration and secrets
 .env

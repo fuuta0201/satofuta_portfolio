@@ -88,6 +88,27 @@
     border-bottom: 1px solid var(--line);
     background: rgb(247 247 244 / 88%);
     backdrop-filter: blur(1rem);
+    transition:
+      background-color 0.35s ease,
+      border-color 0.35s ease,
+      border-radius 0.35s ease,
+      box-shadow 0.35s ease;
+  }
+  .has-js .site-header {
+    top: 0.75rem;
+    width: calc(100% - (2 * var(--gutter)));
+    margin-inline: auto;
+    border: 1px solid transparent;
+    background: transparent;
+    backdrop-filter: none;
+  }
+  .has-js .site-header.is-compact,
+  .has-js .site-header:focus-within {
+    border-color: var(--line);
+    border-radius: 999px;
+    background: rgb(247 247 244 / 88%);
+    box-shadow: 0 0.75rem 2.5rem rgb(17 17 17 / 8%);
+    backdrop-filter: blur(1rem);
   }
   .site-header nav,
   .link-row {
@@ -126,6 +147,11 @@
     pointer-events: none;
   }
   .hero__outline {
+    --outline-x: 69%;
+    --outline-y: 35%;
+    --outline-rotate: -12deg;
+    --outline-shift-y: 0rem;
+
     position: absolute;
     z-index: -1;
     inset: 0;
@@ -134,8 +160,8 @@
   }
   .hero__outline span {
     position: absolute;
-    top: 35%;
-    left: 69%;
+    top: var(--outline-y);
+    left: var(--outline-x);
     width: clamp(15rem, 28vw, 30rem);
     aspect-ratio: 1;
     border: 2px solid color-mix(in srgb, var(--blue), transparent 22%);
@@ -145,7 +171,8 @@
       color-mix(in srgb, var(--blue), transparent 88%),
       transparent 68%
     );
-    transform: translate(-50%, -50%) rotate(-12deg);
+    transform: translate(-50%, calc(-50% + var(--outline-shift-y)))
+      rotate(var(--outline-rotate));
   }
   .hero__outline span::before,
   .hero__outline span::after {
@@ -376,9 +403,11 @@
     .hero__grid {
       background-size: calc((100vw - (2 * var(--gutter))) / 4) 100%;
     }
+    .hero__outline {
+      --outline-x: 70%;
+      --outline-y: 33%;
+    }
     .hero__outline span {
-      top: 33%;
-      left: 70%;
       width: min(68vw, 22rem);
     }
     .hero__title {

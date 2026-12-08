@@ -14,8 +14,8 @@
 | 実行中タスク | `T-006`（in_progress） |
 | 次のreadyタスク | なし |
 | blocker | なし |
-| 最終検証 | 2026-12-08: responsive visual候補でPrettier、ESLint、Astro／TypeScript 16 files、3 routeのproduction build、harness checkが成功 |
-| 次に行うこと | responsive visual checkpointをcommitし、Hero／navigationのprogressive enhancementへ進む |
+| 最終検証 | 2026-12-08: progressive enhancement候補でPrettier、ESLint、Astro／TypeScript 16 files、3 routeのproduction build、harness checkが成功 |
+| 次に行うこと | progressive enhancement checkpointをcommitし、T-006全体reviewと完了判定へ進む |
 
 ## 1. Background and problem
 

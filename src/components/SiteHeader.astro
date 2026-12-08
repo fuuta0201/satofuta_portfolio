@@ -15,7 +15,7 @@ interface Props {
 const { currentPath, socialLinks } = Astro.props;
 ---
 
-<header class="site-header">
+<header class="site-header" data-site-header>
   <a class="wordmark" href="/" aria-label="FS — Futa Sato トップへ">
     FS
   </a>
@@ -32,3 +32,24 @@ const { currentPath, socialLinks } = Astro.props;
     ))}
   </nav>
 </header>
+
+<script>
+  const header = document.querySelector<HTMLElement>("[data-site-header]");
+  const hero = document.querySelector<HTMLElement>("[data-hero]");
+
+  if (header && hero && "IntersectionObserver" in window) {
+    document.documentElement.classList.add("has-js");
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        header.classList.toggle(
+          "is-compact",
+          Boolean(entry && entry.intersectionRatio < 0.85),
+        );
+      },
+      { threshold: [0.85] },
+    );
+
+    observer.observe(hero);
+  }
+</script>

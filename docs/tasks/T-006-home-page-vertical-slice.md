@@ -100,15 +100,15 @@
 
 ## Acceptance criteria
 
-- [ ] `/`がHero、About、Freestyle featured work、`/works`導線をbuild時生成し、JavaScript無効でも人物像、代表実績、内部／外部linkを利用できる。
-- [ ] profile copyがUIから分離したschema付きJSONで管理され、現職と現在の活動を中心に、高専／研究歴は最小限の背景としてowner承認される。
-- [ ] C「Kinetic Archive」のlight base、electric blue、限定的な傾き／italic、dark featured sectionが320px、mobile、tablet、desktopでhierarchyと可読性を保つ。
-- [ ] 初期viewportで氏名、職種、About／featured workへの導線が認識でき、通常scrollで次のcontentへ進める。
-- [ ] Freestyleのdesktop／mobile sourceが適切に切り替わり、寸法予約、alt、画像失敗時のtext／link利用を保証する。
-- [ ] primary navigationが単一DOMで、keyboard、direct access、scroll後のcompact state、no-JS、reduced motionの各条件で利用できる。
-- [ ] Heroの装飾輪郭だけがfine pointer／touch scrollへ反応し、titleと操作要素は動かず、reduced motionでは静止する。
+- [x] `/`がHero、About、Freestyle featured work、`/works`導線をbuild時生成し、JavaScript無効でも人物像、代表実績、内部／外部linkを利用できる。
+- [x] profile copyがUIから分離したschema付きJSONで管理され、現職と現在の活動を中心に、高専／研究歴は最小限の背景としてowner承認される。
+- [x] C「Kinetic Archive」のlight base、electric blue、限定的な傾き／italic、dark featured sectionが320px、mobile、tablet、desktopでhierarchyと可読性を保つ。
+- [x] 初期viewportで氏名、職種、About／featured workへの導線が認識でき、通常scrollで次のcontentへ進める。
+- [x] Freestyleのdesktop／mobile sourceが適切に切り替わり、寸法予約、alt、画像失敗時のtext／link利用を保証する。
+- [x] primary navigationが単一DOMで、keyboard、direct access、scroll後のcompact state、no-JS、reduced motionの各条件で利用できる。
+- [x] Heroの装飾輪郭だけがfine pointer／touch scrollへ反応し、titleと操作要素は動かず、reduced motionでは静止する。
 - [x] `npm run check`でPrettier、ESLint、Astro／TypeScript、production buildが成功し、不要なtest／performance dependencyと設定が残らない。
-- [ ] desktop、tablet、mobileのcopy／visual／motionがowner visual reviewを通過する。
+- [x] desktop、tablet、mobileのcopy／visual／motionがowner visual reviewを通過する。
 - [ ] task開始baseからのcommit rangeと残存差分を合わせた変更全体が独立reviewを通過し、正本とREADMEが実装結果に同期する。
 
 ## Verification
@@ -117,11 +117,16 @@
 | --- | --- | --- |
 | `npm ci` | pass | 2026-12-06: lockfileから394 packagesをclean install。旧構成の834 packagesから440 packages削減。npmはtransitive dependencyのlow severity 1件を報告 |
 | `npm run check` | pass | 2026-12-06: Prettier、ESLint、`astro check` 16 filesで0 diagnostics、`/`、`/works`、`/404.html`のproduction buildが成功 |
-| manual responsive／visual review | not_run | 2026-12-06: local production buildはHTTP 200で配信できたが、Codexのbrowser access hostが利用できず画面領域を取得できなかった。desktop、tablet、mobileのcopy、hierarchyはowner確認予定。motionは次checkpointで確認する |
+| manual responsive／visual review | pass | 2026-12-08: ownerがlocal表示を反復確認し、About／featuredの改行を修正後にresponsive visualを承認。Codex側のbrowser capture制約によりtabletの独立画像証拠はない |
 | `npm run check` | pass | 2026-12-06: responsive visual候補でPrettier、ESLint、`astro check` 16 files・0 diagnostics、3 routeのproduction buildが成功 |
 | `git diff --check` | pass | 2026-12-06: whitespace errorなし |
 | `python3 scripts/check_harness.py --mode project` | pass | 2026-12-06: test suiteを持たない軽量構成へrequired filesを更新し、project mode成功 |
 | cleanup review | not_applicable | 2026-12-06のowner指示により、今回の品質環境cleanupは独立reviewを省略 |
+| `npm run check` | pass | 2026-12-08: progressive enhancement候補でPrettier、ESLint、`astro check` 16 files・0 diagnostics、3 routeのproduction buildが成功 |
+| production artifact review | pass | 2026-12-08: `/`の生成HTML／CSS／module scriptでnavigation DOMが1件、`IntersectionObserver`、`requestAnimationFrame`、pointer／touch分岐、reduced-motion CSS、no-JS baselineが存在することを確認 |
+| manual motion review | pass | 2026-12-08: ownerがprogressive enhancement候補を確認し承認。Codex側のbrowser access hostとnative pipeが利用できず、代表browserの独立画像証拠はない |
+| post-review `npm run check` | pass | 2026-12-08 21:33 JST: motion lifecycle、responsive custom property、touch処理修正後にPrettier、ESLint、`astro check` 16 files・0 diagnostics、3 routeのproduction buildが成功 |
+| post-review artifact review | pass | 2026-12-08: 修正後bundleでmedia queryの`change` listener、RAF cancel、listener／observer cleanup、desktop／mobileのoutline custom property、navigation DOM 1件を再確認 |
 
 `done`ではresultを`pass`、`passed`、`success`、`not_applicable`のいずれかにする。
 
@@ -138,7 +143,7 @@
 
 - Required: yes
 - Reason: 全commit候補に加え、公開copy、responsive visual、motion、brand表現を人が確認する必要があるため
-- Result: pending
+- Result: approved
 - 完了値: 全checkpointとvisual判断が承認済みなら`approved`
 
 ### Commit review log
@@ -146,8 +151,8 @@
 | checkpoint | candidate base | independent review | owner result | commit |
 | --- | --- | --- | --- | --- |
 | `feat: トップページ基盤と軽量開発環境を整備` | `b8ad4f9` | not_applicable | approved | `c843c4c` |
-| `feat: トップページのresponsive visualを実装` | `c843c4c` | pass_with_non_blocking_findings | approved | self |
-| `feat: Heroとnavigationのprogressive enhancementを実装` | pending | not_run | pending | pending |
+| `feat: トップページのresponsive visualを実装` | `c843c4c` | pass_with_non_blocking_findings | approved | `88be418` |
+| `feat: Heroとnavigationのprogressive enhancementを実装` | `88be418` | pass_with_non_blocking_findings | approved | self |
 
 ## Decisions and discoveries
 
@@ -162,10 +167,13 @@
 - owner review中に`package.json`の`dev` scriptへ`--host`が追加され、`.astro/`が生成された。owner側の確認用変更として保護し、このcheckpointのcommit対象には含めない。
 - copy／schema変更後の独立reviewは`pass_with_non_blocking_findings`。`.astro/`がignoreされず誤stageの余地がある点だけが非blocking findingだが、owner方針により`.gitignore`へ追加せず、選択的stageでcommit対象外にする。
 - owner visual reviewでAbout見出しの2行目がPC／SPとも途中で折り返すことを確認したため、各content lineをblock要素にし、行内折り返しを禁止した。mobile用font sizeは維持し、320pxでも指定した2行構成を優先する。
+- progressive enhancementは新dependencyを増やさず、navigationを`IntersectionObserver`、Hero装飾を`requestAnimationFrame`とpointer media queryで実装した。navigation DOMとHero titleは動かさず、no-JS／unsupported browserでは静的baseline、reduced motionではHero scriptを起動しない。
+- progressive enhancementの初回独立reviewでは、runtimeでreduced motionへ変更した際に停止しない点、760px以下のfine pointerでCSSがx／y追従を上書きする点を修正した。motion処理をmedia query変更時に開始／停止するlifecycleへ整理し、responsive初期位置もcustom propertyへ統一した。touch scrollはHeroがviewportと交差する間だけlayout read／style writeする。
+- progressive enhancementの再reviewは`pass_with_non_blocking_findings`。runtimeのblocking findingは解消し、残存findingはowner変更の`package.json`と生成物`.astro/`を選択的stageで除外する運用上の注意だけ。
 
 ## Handoff
 
-- Completed: plan approval、semantic content実装、品質環境の軽量化、responsive visualのowner approval、`npm run check`、harness check。
-- Remaining: progressive enhancement。
-- Next action: responsive visual checkpointをcommitし、Hero／navigationのprogressive enhancementを実装する。
+- Completed: plan approval、semantic content実装、品質環境の軽量化、responsive visual／motionのowner approval、progressive enhancement、`npm run check`、artifact review、harness check。
+- Remaining: progressive enhancementのcommit、task全体review。
+- Next action: progressive enhancement checkpointをcommitし、task開始baseから最終HEADまでを独立reviewする。
 - Do not touch: `/works`本実装、作品detail、production hosting、Netlify、domain／DNS、管理画面、DB、auth、session、CMS、analytics。

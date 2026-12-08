@@ -8,9 +8,9 @@ interface Props {
 const { displayName, role, statement } = Astro.props;
 ---
 
-<section class="hero" id="top" aria-labelledby="hero-title">
+<section class="hero" id="top" aria-labelledby="hero-title" data-hero>
   <div class="hero__grid" aria-hidden="true"></div>
-  <div class="hero__outline" aria-hidden="true">
+  <div class="hero__outline" aria-hidden="true" data-hero-outline>
     <span></span>
   </div>
   <p class="eyebrow">
@@ -41,3 +41,147 @@ const { displayName, role, statement } = Astro.props;
     </p>
   </div>
 </section>
+
+<script>
+  const hero = document.querySelector<HTMLElement>("[data-hero]");
+  const outline = hero?.querySelector<HTMLElement>("[data-hero-outline]");
+
+  if (hero && outline) {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const finePointer = window.matchMedia("(pointer: fine)");
+    const mobileLayout = window.matchMedia("(max-width: 47.5rem)");
+    const motionProperties = [
+      "--outline-x",
+      "--outline-y",
+      "--outline-rotate",
+      "--outline-shift-y",
+    ];
+    let cleanupMotion = () => {};
+
+    const resetOutline = () => {
+      motionProperties.forEach((property) =>
+        outline.style.removeProperty(property),
+      );
+    };
+
+    const setupFinePointer = () => {
+      const initial = mobileLayout.matches
+        ? { x: 70, y: 33, rotate: -12 }
+        : { x: 69, y: 35, rotate: -12 };
+      const current = { ...initial };
+      const target = { ...initial };
+      let frame = 0;
+
+      const render = () => {
+        current.x += (target.x - current.x) * 0.09;
+        current.y += (target.y - current.y) * 0.09;
+        current.rotate += (target.rotate - current.rotate) * 0.09;
+
+        outline.style.setProperty("--outline-x", `${current.x}%`);
+        outline.style.setProperty("--outline-y", `${current.y}%`);
+        outline.style.setProperty("--outline-rotate", `${current.rotate}deg`);
+
+        const hasDistance =
+          Math.abs(target.x - current.x) > 0.05 ||
+          Math.abs(target.y - current.y) > 0.05 ||
+          Math.abs(target.rotate - current.rotate) > 0.05;
+
+        frame = hasDistance ? window.requestAnimationFrame(render) : 0;
+      };
+
+      const queueRender = () => {
+        if (!frame) frame = window.requestAnimationFrame(render);
+      };
+
+      const handlePointerMove = (event: PointerEvent) => {
+        const bounds = hero.getBoundingClientRect();
+        const relativeX = ((event.clientX - bounds.left) / bounds.width) * 100;
+        const relativeY = ((event.clientY - bounds.top) / bounds.height) * 100;
+
+        target.x = Math.min(88, Math.max(12, relativeX));
+        target.y = Math.min(82, Math.max(18, relativeY));
+        target.rotate = -12 + (target.x - initial.x) * 0.12;
+        queueRender();
+      };
+
+      const handlePointerLeave = () => {
+        Object.assign(target, initial);
+        queueRender();
+      };
+
+      hero.addEventListener("pointermove", handlePointerMove, {
+        passive: true,
+      });
+      hero.addEventListener("pointerleave", handlePointerLeave);
+
+      return () => {
+        if (frame) window.cancelAnimationFrame(frame);
+        hero.removeEventListener("pointermove", handlePointerMove);
+        hero.removeEventListener("pointerleave", handlePointerLeave);
+        resetOutline();
+      };
+    };
+
+    const setupTouchScroll = () => {
+      let frame = 0;
+      let isActive = false;
+
+      const render = () => {
+        if (!isActive) {
+          frame = 0;
+          return;
+        }
+
+        const bounds = hero.getBoundingClientRect();
+        const progress = Math.min(
+          1,
+          Math.max(0, -bounds.top / Math.max(bounds.height, 1)),
+        );
+
+        outline.style.setProperty("--outline-shift-y", `${progress * 2.5}rem`);
+        outline.style.setProperty(
+          "--outline-rotate",
+          `${-12 + progress * 4}deg`,
+        );
+        frame = 0;
+      };
+
+      const queueRender = () => {
+        if (isActive && !frame) frame = window.requestAnimationFrame(render);
+      };
+
+      const observer = new IntersectionObserver(([entry]) => {
+        isActive = Boolean(entry?.isIntersecting);
+        if (isActive) queueRender();
+      });
+
+      observer.observe(hero);
+      window.addEventListener("scroll", queueRender, { passive: true });
+      window.addEventListener("pageshow", queueRender);
+
+      return () => {
+        if (frame) window.cancelAnimationFrame(frame);
+        observer.disconnect();
+        window.removeEventListener("scroll", queueRender);
+        window.removeEventListener("pageshow", queueRender);
+        resetOutline();
+      };
+    };
+
+    const syncMotion = () => {
+      cleanupMotion();
+      resetOutline();
+
+      cleanupMotion = reduceMotion.matches
+        ? () => {}
+        : finePointer.matches
+          ? setupFinePointer()
+          : setupTouchScroll();
+    };
+
+    reduceMotion.addEventListener("change", syncMotion);
+    finePointer.addEventListener("change", syncMotion);
+    mobileLayout.addEventListener("change", syncMotion);
+    syncMotion();
+  }
+</script>

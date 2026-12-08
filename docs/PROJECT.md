@@ -1,6 +1,6 @@
 # Futa Sato Portfolio Renewal — Project Control Document
 
-最終更新: 2026-12-06
+最終更新: 2026-12-08
 
 この文書は背景、仕様、設計、phase、意思決定、未解決事項、現在地、task索引の正本です。taskごとの計画と証拠は `docs/tasks/` が所有します。未確認情報は仮説、未決定、要確認として管理します。
 
@@ -14,8 +14,8 @@
 | 実行中タスク | `T-006`（in_progress） |
 | 次のreadyタスク | なし |
 | blocker | なし |
-| 最終検証 | 2026-12-06: clean install後、Prettier、ESLint、Astro／TypeScript 16 files、3 routeのproduction build、harness checkが成功 |
-| 次に行うこと | lightweight foundationのcommit後、トップページのresponsive visual実装へ進む |
+| 最終検証 | 2026-12-08: responsive visual候補でPrettier、ESLint、Astro／TypeScript 16 files、3 routeのproduction build、harness checkが成功 |
+| 次に行うこと | responsive visual checkpointをcommitし、Hero／navigationのprogressive enhancementへ進む |
 
 ## 1. Background and problem
 

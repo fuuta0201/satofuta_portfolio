@@ -2,6 +2,7 @@
   "id": "freestyle",
   "order": 1,
   "title": "Freestyle 栁屋商会",
+  "displayTitle": ["Freestyle", "栁屋商会"],
   "type": "Corporate website / Full renewal",
   "year": 2026,
   "summary": "企画・情報設計・デザイン・実装・検証までを、開発ハーネスとともに再構築したWebサイト。",

@@ -117,7 +117,9 @@
 | --- | --- | --- |
 | `npm ci` | pass | 2026-12-06: lockfileから394 packagesをclean install。旧構成の834 packagesから440 packages削減。npmはtransitive dependencyのlow severity 1件を報告 |
 | `npm run check` | pass | 2026-12-06: Prettier、ESLint、`astro check` 16 filesで0 diagnostics、`/`、`/works`、`/404.html`のproduction buildが成功 |
-| manual responsive／visual review | not_run | desktop、tablet、mobileのcopy、hierarchy、motionをowner確認予定 |
+| manual responsive／visual review | not_run | 2026-12-06: local production buildはHTTP 200で配信できたが、Codexのbrowser access hostが利用できず画面領域を取得できなかった。desktop、tablet、mobileのcopy、hierarchyはowner確認予定。motionは次checkpointで確認する |
+| `npm run check` | pass | 2026-12-06: responsive visual候補でPrettier、ESLint、`astro check` 16 files・0 diagnostics、3 routeのproduction buildが成功 |
+| `git diff --check` | pass | 2026-12-06: whitespace errorなし |
 | `python3 scripts/check_harness.py --mode project` | pass | 2026-12-06: test suiteを持たない軽量構成へrequired filesを更新し、project mode成功 |
 | cleanup review | not_applicable | 2026-12-06のowner指示により、今回の品質環境cleanupは独立reviewを省略 |
 
@@ -143,8 +145,8 @@
 
 | checkpoint | candidate base | independent review | owner result | commit |
 | --- | --- | --- | --- | --- |
-| `feat: トップページ基盤と軽量開発環境を整備` | `b8ad4f9` | not_applicable | approved | self |
-| `feat: トップページのresponsive visualを実装` | pending | not_run | pending | pending |
+| `feat: トップページ基盤と軽量開発環境を整備` | `b8ad4f9` | not_applicable | approved | `c843c4c` |
+| `feat: トップページのresponsive visualを実装` | `c843c4c` | pass_with_non_blocking_findings | approved | self |
 | `feat: Heroとnavigationのprogressive enhancementを実装` | pending | not_run | pending | pending |
 
 ## Decisions and discoveries
@@ -155,10 +157,15 @@
 - profileの表示名、Hero statement、About背景はJSONへ分離する。背景copyは、高専の電子制御専攻と深層学習研究、現在の業務／個人開発という確認済み事実だけを使用する。
 - 2026-12-06のowner指示により、常設品質gateはformat、lint、Astro／TypeScript、production buildへ限定し、unit、interaction、E2E、Lighthouseと関連fixtureを撤去する。
 - Cloudflare公開CLIは通常開発／buildに不要なため`wrangler` dependencyを外し、公開taskで必要になった時点に導入する。static artifact契約の`wrangler.jsonc`は保持する。
+- responsive visual checkpointの独立reviewでは、Heroとheaderの合計が100svhでAboutが覗かない点、dark surfaceのmetadata labelが約4.08:1でWCAG AAを下回る点を修正した。Heroを94svhへ縮め、labelを56% opacity・計算上約5.92:1へ変更し、再reviewは`pass`。
+- owner visual reviewでAbout見出しを「Webを、／考えて、つくる。」、featured titleを「Freestyle／栁屋商会」の2行に固定した。改行位置はcomponentへ埋め込まずcontent schemaで管理し、About本文は現在の業務・個人開発を簡潔に示すcopyへ更新した。
+- owner review中に`package.json`の`dev` scriptへ`--host`が追加され、`.astro/`が生成された。owner側の確認用変更として保護し、このcheckpointのcommit対象には含めない。
+- copy／schema変更後の独立reviewは`pass_with_non_blocking_findings`。`.astro/`がignoreされず誤stageの余地がある点だけが非blocking findingだが、owner方針により`.gitignore`へ追加せず、選択的stageでcommit対象外にする。
+- owner visual reviewでAbout見出しの2行目がPC／SPとも途中で折り返すことを確認したため、各content lineをblock要素にし、行内折り返しを禁止した。mobile用font sizeは維持し、320pxでも指定した2行構成を優先する。
 
 ## Handoff
 
-- Completed: plan approval、semantic content実装、品質環境の軽量化、clean install、`npm run check`、harness check。
-- Remaining: responsive visual、progressive enhancement。
-- Next action: 現在の候補をcommitし、responsive visual実装へ進む。
+- Completed: plan approval、semantic content実装、品質環境の軽量化、responsive visualのowner approval、`npm run check`、harness check。
+- Remaining: progressive enhancement。
+- Next action: responsive visual checkpointをcommitし、Hero／navigationのprogressive enhancementを実装する。
 - Do not touch: `/works`本実装、作品detail、production hosting、Netlify、domain／DNS、管理画面、DB、auth、session、CMS、analytics。

@@ -4,8 +4,8 @@
   "displayName": ["FUTA", "SATO"],
   "role": "Web Frontend Engineer",
   "heroStatement": ["Design with intent.", "Build with evidence."],
-  "headline": "Webを、考えて、つくる。",
-  "introduction": "WebアプリケーションとWebサイトをつくる、フロントエンドエンジニアです。情報の組み立てから、画面の手触り、実装、検証までを一続きで設計します。",
+  "headline": ["Webを、", "考えて、つくる。"],
+  "introduction": "フロントエンドエンジニア。現在は業務・個人ともにWebアプリケーションやWebサイトを開発しています。",
   "background": "高専では電子制御を専攻し、深層学習を研究しました。現在は業務でWebアプリケーションやWebサイトを、個人ではWebアプリケーションを開発しています。",
   "interests": [
     "Web technologies",

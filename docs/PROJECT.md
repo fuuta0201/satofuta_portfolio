@@ -11,11 +11,11 @@
 | プロジェクト名 | Futa Sato Portfolio Renewal |
 | 種別 | website |
 | 現在フェーズ | `P4` foundation／implementation |
-| 実行中タスク | `T-006`（in_progress） |
+| 実行中タスク | なし |
 | 次のreadyタスク | なし |
 | blocker | なし |
-| 最終検証 | 2026-12-08: progressive enhancement候補でPrettier、ESLint、Astro／TypeScript 16 files、3 routeのproduction build、harness checkが成功 |
-| 次に行うこと | progressive enhancement checkpointをcommitし、T-006全体reviewと完了判定へ進む |
+| 最終検証 | 2026-12-09: navigation補正後のT-006全体独立再reviewが`pass_with_non_blocking_findings`。Prettier、ESLint、Astro／TypeScript 17 files、3 routeのproduction build、harness check、owner manual interaction matrixも成功 |
+| 次に行うこと | 次のimplementation taskを定義し、計画をowner reviewへ提示する |
 
 ## 1. Background and problem
 
@@ -445,7 +445,7 @@ Cloudflareは100% deployとrollbackでも数秒の伝播中にHTMLとassetのver
 | T-003 | P2 | 技術スタックと公開基盤を選定する | `docs/tasks/T-003-technology-selection.md` | done | required |
 | T-004 | P3 | 情報設計とvisual directionを確定する | `docs/tasks/T-004-experience-design.md` | done | required |
 | T-005 | P4 | application foundationを構築する | `docs/tasks/T-005-application-foundation.md` | done | required |
-| T-006 | P4 | トップページのvertical sliceを実装する | `docs/tasks/T-006-home-page-vertical-slice.md` | in_progress | required |
+| T-006 | P4 | トップページのvertical sliceを実装する | `docs/tasks/T-006-home-page-vertical-slice.md` | done | required |
 
 ## 13. Decision log
 

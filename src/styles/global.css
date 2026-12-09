@@ -122,6 +122,9 @@
     letter-spacing: 0.04em;
     text-transform: uppercase;
   }
+  .site-header [aria-current] {
+    color: var(--blue);
+  }
 
   .hero {
     position: relative;
@@ -497,6 +500,23 @@
     font-weight: 800;
     letter-spacing: -0.06em;
     text-decoration: none;
+  }
+  .social-link {
+    position: relative;
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    place-items: center;
+    text-decoration: none;
+  }
+  .social-link__external {
+    position: absolute;
+    top: -0.35rem;
+    right: -0.35rem;
+    font: 600 0.55rem/1 var(--mono);
   }
   .eyebrow,
   .section-index,

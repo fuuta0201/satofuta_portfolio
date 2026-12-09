@@ -433,10 +433,13 @@ def main() -> int:
                         review_sequence_open = True
                         incomplete_commit_reviews = True
                     elif verdict in COMPLETE_COMMIT_REVIEW_VERDICTS:
+                        waiver_pattern = (
+                            r"^- Review waiver: owner approved — `"
+                            + re.escape(checkpoint)
+                            + r"` — .+$"
+                        )
                         if verdict == "not_applicable" and not re.search(
-                            r"^- Review waiver: owner approved — .+$",
-                            task_text,
-                            re.MULTILINE,
+                            waiver_pattern, task_text, re.MULTILINE
                         ):
                             errors.append(
                                 f"waived commit review lacks explicit owner record in "

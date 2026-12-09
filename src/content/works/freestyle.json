@@ -23,12 +23,12 @@
     "decorative": false,
     "alt": "FREESTYLE 栁屋商会トップページの表示",
     "desktop": {
-      "src": "/images/works/freestyle-desktop.png",
+      "src": "/images/works/freestyle-desktop.webp",
       "width": 2400,
       "height": 1500
     },
     "mobile": {
-      "src": "/images/works/freestyle-mobile.png",
+      "src": "/images/works/freestyle-mobile.webp",
       "width": 700,
       "height": 1428
     }

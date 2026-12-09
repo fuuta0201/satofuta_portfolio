@@ -28,12 +28,12 @@
     "decorative": false,
     "alt": "ジャンルからラーメン店を探せるmy-ramenのトップ画面",
     "desktop": {
-      "src": "/images/works/my-ramen-desktop.png",
+      "src": "/images/works/my-ramen-desktop.webp",
       "width": 2400,
       "height": 1500
     },
     "mobile": {
-      "src": "/images/works/my-ramen-mobile.png",
+      "src": "/images/works/my-ramen-mobile.webp",
       "width": 700,
       "height": 1428
     }

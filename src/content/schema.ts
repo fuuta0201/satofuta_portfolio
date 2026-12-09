@@ -20,7 +20,7 @@ export const externalLinkSchema = z.object({
 });
 
 const imageSourceSchema = z.object({
-  src: z.string().regex(/^\/images\/works\/[a-z0-9-]+\.png$/),
+  src: z.string().regex(/^\/images\/works\/[a-z0-9-]+\.webp$/),
   width: z.number().int().positive(),
   height: z.number().int().positive(),
 });

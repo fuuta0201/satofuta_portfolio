@@ -45,22 +45,52 @@ const { media } = Astro.props;
     />
   </picture>
 ) : (
-  <div
+  <figure
     class:list={["work-media", `work-media--${media.kind}`]}
     style={`--media-ratio: ${media.aspectRatio}`}
-    role="img"
-    aria-label={media.label}
   >
+    <figcaption class="visually-hidden">{media.label}</figcaption>
     {media.kind === "diagram" ? (
-      <ol aria-hidden="true">
-        <li>SPEC</li>
-        <li>PLAN</li>
-        <li>BUILD</li>
-        <li>VERIFY</li>
-        <li>REVIEW</li>
-      </ol>
+      <div class="work-media__diagram">
+        <p>APPLICATION DEVELOPMENT / CONTROL FLOW</p>
+        <ol>
+          <li>
+            <span>01</span>
+            <strong>SPEC</strong>
+            <small>Source</small>
+          </li>
+          <li>
+            <span>02</span>
+            <strong>PLAN</strong>
+            <small>Scope</small>
+          </li>
+          <li>
+            <span>03</span>
+            <strong>BUILD</strong>
+            <small>Change</small>
+          </li>
+          <li>
+            <span>04</span>
+            <strong>VERIFY</strong>
+            <small>Evidence</small>
+          </li>
+          <li>
+            <span>05</span>
+            <strong>REVIEW</strong>
+            <small>Gate</small>
+          </li>
+        </ol>
+      </div>
     ) : (
-      <pre aria-hidden="true"><code>$ envsample generate{"\n"}✓ .env.sample generated</code></pre>
+      <div class="work-media__terminal">
+        <div class="work-media__terminal-bar">
+          <span></span>
+          <span></span>
+          <span></span>
+          <p>.env → .env.sample</p>
+        </div>
+        <pre><code><i>$</i> envsample generate{"\n"}<b>→</b> read .env{"\n"}<b>→</b> write .env.sample{"\n"}<strong>✓ generated</strong></code></pre>
+      </div>
     )}
-  </div>
+  </figure>
 )}

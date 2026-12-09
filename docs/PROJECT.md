@@ -11,11 +11,11 @@
 | プロジェクト名 | Futa Sato Portfolio Renewal |
 | 種別 | website |
 | 現在フェーズ | `P4` foundation／implementation |
-| 実行中タスク | なし |
+| 実行中タスク | `T-008`（in_progress） |
 | 次のreadyタスク | なし |
 | blocker | なし |
-| 最終検証 | 2026-12-09: `astro dev --host`の全interface bindと`.astro/`除外を確認。Prettier、ESLint、Astro／TypeScript 17 files、3 routeのproduction build、harness check、独立再reviewが成功 |
-| 次に行うこと | Works一覧のproduction実装taskを定義し、計画をowner reviewへ提示する |
+| 最終検証 | 2026-12-09: Works media候補でPrettier、ESLint、Astro／TypeScript 17 files、3 routeのproduction build、harness checkが成功。4枚のWebPは合計419,976 bytes |
+| 次に行うこと | Works media checkpointのowner commit review後、responsive visual実装へ進む |
 
 ## 1. Background and problem
 
@@ -447,6 +447,7 @@ Cloudflareは100% deployとrollbackでも数秒の伝播中にHTMLとassetのver
 | T-005 | P4 | application foundationを構築する | `docs/tasks/T-005-application-foundation.md` | done | required |
 | T-006 | P4 | トップページのvertical sliceを実装する | `docs/tasks/T-006-home-page-vertical-slice.md` | done | required |
 | T-007 | P4 | 開発serverをlocal networkへ公開する | `docs/tasks/T-007-local-network-dev-server.md` | done | required |
+| T-008 | P4 | Works一覧をproduction実装する | `docs/tasks/T-008-works-page.md` | in_progress | required |
 
 ## 13. Decision log
 

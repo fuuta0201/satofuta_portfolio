@@ -10,7 +10,7 @@
 | Owner review | required — 全commit候補でowner approvalを得る |
 | Plan approval | approved |
 | Review base | `b689d83` |
-| Review head | self |
+| Review head | `cb7d860` |
 
 ## 目的
 
@@ -97,7 +97,7 @@
 ## Independent review
 
 - Reviewer context: fresh / no implementation conversation
-- Review range: `b689d83..self` + remaining uncommitted diff
+- Review range: `b689d83..cb7d860` + remaining uncommitted diff
 - Verdict: pass_with_non_blocking_findings
 - 完了値: `pass` または `pass_with_non_blocking_findings`
 - Findings: 初回のmedium 1件（全interface bindのrisk説明不足）とlow 1件（`.astro/`除外証拠不足）は解消。再reviewのlow 1件（plan approvalとcommit approvalの記録矛盾）は文書上の明確化で解消
@@ -114,7 +114,7 @@
 
 | checkpoint | candidate base | independent review | owner result | commit |
 | --- | --- | --- | --- | --- |
-| `chore: local開発環境の設定を整理` | `b689d83` | pass_with_non_blocking_findings | approved | self |
+| `chore: local開発環境の設定を整理` | `b689d83` | pass_with_non_blocking_findings | approved | `cb7d860` |
 
 ## Decisions and discoveries
 

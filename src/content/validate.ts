@@ -35,19 +35,58 @@ function assertImageSource(
   }
 
   const image = readFileSync(assetPath);
-  const isPng = image.subarray(1, 4).toString("ascii") === "PNG";
-  if (!isPng || image.length < 24) {
-    throw new Error(`Work image must be a valid PNG: ${source.src}`);
+  const dimensions = readWebpDimensions(image);
+  if (!dimensions) {
+    throw new Error(`Work image must be a valid WebP: ${source.src}`);
   }
 
-  const width = image.readUInt32BE(16);
-  const height = image.readUInt32BE(20);
-  if (width !== source.width || height !== source.height) {
+  if (
+    dimensions.width !== source.width ||
+    dimensions.height !== source.height
+  ) {
     throw new Error(
       `Work image dimensions do not match: ${source.src} ` +
-        `${width}x${height} != ${source.width}x${source.height}`,
+        `${dimensions.width}x${dimensions.height} != ` +
+        `${source.width}x${source.height}`,
     );
   }
+}
+
+function readWebpDimensions(
+  image: Buffer,
+): { width: number; height: number } | null {
+  if (
+    image.length < 30 ||
+    image.subarray(0, 4).toString("ascii") !== "RIFF" ||
+    image.subarray(8, 12).toString("ascii") !== "WEBP"
+  ) {
+    return null;
+  }
+
+  const chunk = image.subarray(12, 16).toString("ascii");
+  if (chunk === "VP8 ") {
+    if (image.subarray(23, 26).toString("hex") !== "9d012a") {
+      return null;
+    }
+    return {
+      width: image.readUInt16LE(26) & 0x3fff,
+      height: image.readUInt16LE(28) & 0x3fff,
+    };
+  }
+  if (chunk === "VP8L" && image[20] === 0x2f) {
+    const bits = image.readUInt32LE(21);
+    return {
+      width: (bits & 0x3fff) + 1,
+      height: ((bits >>> 14) & 0x3fff) + 1,
+    };
+  }
+  if (chunk === "VP8X") {
+    return {
+      width: image.readUIntLE(24, 3) + 1,
+      height: image.readUIntLE(27, 3) + 1,
+    };
+  }
+  return null;
 }
 
 export function assertProfileCollection(entries: ProfileEntry[]): void {

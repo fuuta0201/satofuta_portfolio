@@ -2,6 +2,7 @@ __pycache__/
 *.py[cod]
 
 # Generated application artifacts
+.astro/
 dist/
 node_modules/
 

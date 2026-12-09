@@ -10,7 +10,7 @@
 | Owner review | required — visual、copy、motionと全commit候補をownerが確認するため |
 | Plan approval | approved |
 | Review base | `b8ad4f9` |
-| Review head | self |
+| Review head | `b689d83` |
 
 ## 目的
 
@@ -138,7 +138,7 @@
 ## Independent review
 
 - Reviewer context: fresh / no implementation conversation
-- Review range: `b8ad4f9..self` + remaining uncommitted diff
+- Review range: `b8ad4f9..b689d83` + remaining uncommitted diff
 - Verdict: pass_with_non_blocking_findings
 - 完了値: `pass` または `pass_with_non_blocking_findings`
 - Findings: 初回のmedium 2件（primary navigationのcurrent state／GitHub icon不足、手動interaction証拠不足）と、再reviewのmedium 2件（checkpoint別review waiver不足、no-JS時のroot現在地不足）、low 2件（GitHub導線の外部遷移記号不足、task-level owner状態矛盾）は解消。残存はtask外のowner変更`package.json`と生成物`.astro/`をcommit対象外にする運用上のlow findingのみ
@@ -158,7 +158,7 @@
 | `feat: トップページ基盤と軽量開発環境を整備` | `b8ad4f9` | not_applicable | approved | `c843c4c` |
 | `feat: トップページのresponsive visualを実装` | `c843c4c` | pass_with_non_blocking_findings | approved | `88be418` |
 | `feat: Heroとnavigationのprogressive enhancementを実装` | `88be418` | pass_with_non_blocking_findings | approved | `a36c910` |
-| `fix: navigationの現在地とprofile導線を改善` | `a36c910` | pass_with_non_blocking_findings | approved | self |
+| `fix: navigationの現在地とprofile導線を改善` | `a36c910` | pass_with_non_blocking_findings | approved | `b689d83` |
 
 ## Decisions and discoveries
 

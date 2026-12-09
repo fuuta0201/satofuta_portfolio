@@ -14,8 +14,8 @@
 | 実行中タスク | なし |
 | 次のreadyタスク | なし |
 | blocker | なし |
-| 最終検証 | 2026-12-09: navigation補正後のT-006全体独立再reviewが`pass_with_non_blocking_findings`。Prettier、ESLint、Astro／TypeScript 17 files、3 routeのproduction build、harness check、owner manual interaction matrixも成功 |
-| 次に行うこと | 次のimplementation taskを定義し、計画をowner reviewへ提示する |
+| 最終検証 | 2026-12-09: `astro dev --host`の全interface bindと`.astro/`除外を確認。Prettier、ESLint、Astro／TypeScript 17 files、3 routeのproduction build、harness check、独立再reviewが成功 |
+| 次に行うこと | Works一覧のproduction実装taskを定義し、計画をowner reviewへ提示する |
 
 ## 1. Background and problem
 
@@ -446,6 +446,7 @@ Cloudflareは100% deployとrollbackでも数秒の伝播中にHTMLとassetのver
 | T-004 | P3 | 情報設計とvisual directionを確定する | `docs/tasks/T-004-experience-design.md` | done | required |
 | T-005 | P4 | application foundationを構築する | `docs/tasks/T-005-application-foundation.md` | done | required |
 | T-006 | P4 | トップページのvertical sliceを実装する | `docs/tasks/T-006-home-page-vertical-slice.md` | done | required |
+| T-007 | P4 | 開発serverをlocal networkへ公開する | `docs/tasks/T-007-local-network-dev-server.md` | done | required |
 
 ## 13. Decision log
 

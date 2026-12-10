@@ -40,6 +40,8 @@
     --line: rgb(17 17 17 / 16%);
     --blue: #2d4bff;
     --blue-on-dark: #7187ff;
+    --visited: #6046c7;
+    --visited-on-dark: #b7a4ff;
     --night: #0b0b0d;
     --night-ink: #f4f4f0;
     --sans: Inter, "Helvetica Neue", "Hiragino Sans", "Yu Gothic", sans-serif;
@@ -64,6 +66,12 @@
     color: inherit;
     text-decoration-thickness: 0.08em;
     text-underline-offset: 0.25em;
+  }
+  a[target="_blank"]:visited {
+    color: var(--visited);
+  }
+  .section--dark a[target="_blank"]:visited {
+    color: var(--visited-on-dark);
   }
   :focus-visible {
     outline: 3px solid var(--blue);
@@ -383,6 +391,7 @@
     min-height: 100svh;
     padding: clamp(2rem, 4vw, 3rem) var(--gutter) clamp(6rem, 10vw, 10rem);
     border-bottom: 1px solid var(--entry-line);
+    scroll-margin-top: calc(var(--header-height) + 1rem);
   }
   .work-entry.section--dark {
     --entry-line: rgb(255 255 255 / 18%);

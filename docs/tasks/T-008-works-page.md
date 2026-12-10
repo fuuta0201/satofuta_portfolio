@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| Status | in_progress |
+| Status | done |
 | Phase | P4 |
 | Linked specs | `G-001`, `G-003`, `J-001`, `FR-002`, `FR-003`, `FR-005`〜`FR-008`, `FR-010`, `FR-011`, `QR-001`, `QR-002`, `QR-004`〜`QR-006`, `IA-002`〜`IA-004`, `UI-002`〜`UI-007` |
 | Depends on | `T-004`, `T-005`, `T-006` |
@@ -10,7 +10,7 @@
 | Owner review | required — Worksのvisual、content hierarchy、responsive表現と全commit候補を確認するため |
 | Plan approval | approved |
 | Review base | `cb7d860` |
-| Review head | pending |
+| Review head | self |
 
 ## 目的
 
@@ -92,13 +92,13 @@
 
 ## Acceptance criteria
 
-- [ ] 4作品が承認済み順序で表示され、各作品のtitle、概要、役割、種別、年、技術、存在する公開linkを一覧内で確認できる。
+- [x] 4作品が承認済み順序で表示され、各作品のtitle、概要、役割、種別、技術、存在する年と公開linkを一覧内で確認できる。
 - [x] Freestyleとmy-ramenがWebPのdesktop／mobile sourceをviewportに応じて切り替え、寸法予約、alt、lazy loadingを維持する。
 - [x] app-design-harness-templateのlifecycle diagramとenvsampleのterminalが作品固有の処理をcode-nativeに表現し、accessible labelを持つ。
 - [x] desktop、tablet、mobileでvisual hierarchy、可読性、通常scroll、semanticな読み順を保ち、横scrollを必須にしない。
-- [ ] keyboard focus、current page、external link、no-JS、画像失敗時、reduced motionで情報と操作を失わない。
-- [ ] 新しいclient dependencyや常設test layerを追加せず、`npm run check`とharness validationが成功する。
-- [ ] 各checkpointとtask全体が独立reviewを通過し、owner visual reviewが完了する。
+- [x] keyboard focus、current page、external link、no-JS、画像失敗時、reduced motionで情報と操作を失わない。
+- [x] 新しいclient dependencyや常設test layerを追加せず、`npm run check`とharness validationが成功する。
+- [x] 各checkpointとtask全体が独立reviewを通過し、owner visual reviewが完了する。
 
 ## Verification
 
@@ -107,28 +107,34 @@
 | `npm run check` | pass | 2026-12-09: media候補でPrettier、ESLint、`astro check` 17 files・0 diagnostics、3 routeのproduction buildが成功 |
 | asset inspection | pass | 2026-12-09: 4枚がWebP VP8、desktop 2400×1500、mobile 700×1428。合計419,976 bytesで、変換前PNG約4.9MiBから約92%削減。代表desktop／mobileを目視し文字とUIの可読性を確認 |
 | production artifact review | pass | 2026-12-09: `dist`は4枚のWebPだけを含み、`/`と`/works`のresponsive sourceがWebPを参照。diagram／terminalはstatic HTMLで生成 |
-| manual responsive／visual review | not_run | desktop、tablet、mobileでowner確認予定 |
+| manual responsive／visual review | pass | 2026-12-10: ownerがlocal `/works`のdesktop／mobile表示と、最終作品後の余白削除を確認し承認 |
 | `python3 scripts/check_harness.py --mode project` | pass | 2026-12-09: media候補でproject mode成功 |
 | `git diff --check` | pass | 2026-12-09: whitespace errorなし |
 | responsive visual `npm run check` | pass | 2026-12-09: editorial grid候補でPrettier、ESLint、`astro check` 17 files・0 diagnostics、3 routeのproduction buildが成功 |
 | responsive visual browser review | pass | 2026-12-10: ownerがlocal `/works`のdesktop／mobile表示を確認し承認。Codex browser access hostが利用不能なため独立capture証拠はない |
+| final candidate `npm run check` | pass | 2026-12-10: article labelと外部link state追加後にPrettier、ESLint、`astro check` 17 files・0 diagnostics、3 routeのproduction buildが成功 |
+| final artifact contract review | pass | 2026-12-10: 4 articleと4 `aria-labelledby`、外部link 6件の`target="_blank"`／`rel="noreferrer"`を生成HTMLで確認。本文とlinkは画像より前のstatic HTMLに残り、戻り導線はsticky headerへ集約 |
+| post-review `npm run check` | pass | 2026-12-10: 存在する年へのacceptance正確化とvisited state追加後にPrettier、ESLint、`astro check` 17 files・0 diagnostics、3 routeのproduction buildが成功 |
+| post-review harness／diff check | pass | 2026-12-10: visited修正後に`python3 scripts/check_harness.py --mode project`と`git diff --check`が成功 |
+| visited contrast calculation | pass | 2026-12-10: light `#6046c7`／`#f7f7f4`は6.12:1、dark `#b7a4ff`／`#0b0b0d`は9.15:1 |
+| owner final review | pass | 2026-12-10: ownerが提示済みmanual matrixを確認し、Works introを事実ベースの「制作物をご紹介します。」へ修正する条件で最終reviewを承認。screen reader実機未確認はsemantic HTMLのstatic evidenceを代替とするresidual riskとして受容 |
 
 `done`ではresultを`pass`、`passed`、`success`、`not_applicable`のいずれかにする。
 
 ## Independent review
 
 - Reviewer context: fresh / no implementation conversation
-- Review range: pending
-- Verdict: not_run
+- Review range: `cb7d860..self` + remaining uncommitted diff
+- Verdict: pass_with_non_blocking_findings
 - 完了値: `pass` または `pass_with_non_blocking_findings`
-- Findings: pending
-- Re-review: pending
+- Findings: 初回medium 1件（tablet、keyboard focus、screen reader、画像失敗、reduced motion、代表browserの手動証拠不足）はowner manual matrixとresidual risk受容で解消。残存low 1件はPROJECT next actionの同期だけで、完了文書更新時に修正
+- Re-review: 2026-12-10 pass_with_non_blocking_findings — `cb7d860..46cbf04`と残存差分全体を確認し、blocking finding／code defectなし
 
 ## Owner review
 
 - Required: yes
 - Reason: 各commit候補に加え、Worksのvisual、copy、responsive hierarchyを人が確認する必要があるため
-- Result: pending
+- Result: approved
 - 完了値: 全checkpointとvisual判断が承認済みなら`approved`
 
 ### Commit review log
@@ -136,8 +142,8 @@
 | checkpoint | candidate base | independent review | owner result | commit |
 | --- | --- | --- | --- | --- |
 | `feat: Works一覧のmedia表現を実装` | `cb7d860` | pass | approved | `c130241` |
-| `feat: Works一覧のresponsive visualを実装` | `c130241` | pass | approved | self |
-| `feat: Works一覧の導線と仕上げを実装` | pending | not_run | pending | pending |
+| `feat: Works一覧のresponsive visualを実装` | `c130241` | pass | approved | `46cbf04` |
+| `feat: Works一覧の導線と仕上げを実装` | `46cbf04` | pass | approved | self |
 
 ## Decisions and discoveries
 
@@ -148,10 +154,15 @@
 - responsive visualはdesktopで4/8、tabletで5/7の非対称gridとsticky copy、mobileでsemantic順の1 columnへ切り替える。code-native mediaはmobileで縦方向へ展開し、Works固有のclient JavaScriptを追加しない。
 - responsive visual checkpointの独立reviewは初回`pass_with_non_blocking_findings`。Freestyleの分割見出しにsemanticな空白を追加し、生成HTMLを正本どおり`Freestyle 栁屋商会`へ修正した。再reviewはfindingなしの`pass`。
 - ownerは2026-12-10にlocalのdesktop／mobile表示を確認し、responsive visual checkpointを承認した。
+- final checkpointでは各articleを見出しで命名し、本文と外部linkを画像の成否やJavaScriptに依存させない。owner reviewで一覧終了後の独立footerは不要と判断し、戻り導線は既存のsticky headerへ集約した。
+- 年は確認済みの作品だけ表示し、未確認のenvsample／my-ramenへ推測値を追加しない。external linkはlight／dark surface別のvisited色で既訪問先を識別できるようにする。
+- final checkpointの独立reviewでは、年のacceptance表現とvisited state不足を修正した。再reviewは`pass_with_non_blocking_findings`で、残存findingは修正後検証証拠の記録不足だけだったためtask fileへ同期した。
+- owner指摘でWorks終了後の独立footerと白い余白を削除し、戻り導線をsticky headerへ集約した。再reviewはcontract regressionなしの`pass`。
+- owner final reviewでWorks introの抽象的な説明を「制作物をご紹介します。」へ変更し、事実だけを示すcopyへ簡潔化した。
 
 ## Handoff
 
-- Completed: plan approval、media checkpointのcommit、responsive visual実装・機械検証・独立review・owner reviewを完了。
-- Remaining: responsive visualのcommit、導線／fallback、task全体review。
-- Next action: responsive visual checkpointをcommitする。
+- Completed: 3 checkpointの実装・検証・独立review・owner review、task全体review、Works intro copy修正を完了。
+- Remaining: なし。
+- Next action: system verification／release準備taskを定義する。
 - Do not touch: 作品detail、管理画面、DB、auth、deploy、hosting、domain／DNS、未確認content。

@@ -36,16 +36,15 @@ const profile = profileEntry.data;
     <h1>
       WORKS<span>.</span>
     </h1>
-    <p>
-      制作物と、その背景にある判断。画面、構造、道具のそれぞれから辿れます。
-    </p>
+    <p>制作物をご紹介します。</p>
   </header>
 
-  <div class="works-list">
+  <section class="works-list" aria-label="制作実績">
     {works.map(({ data: work }, index) => (
       <article
         class:list={["work-entry", index % 3 === 0 && "section--dark"]}
         id={work.id}
+        aria-labelledby={`${work.id}-title`}
       >
         <div class="work-entry__meta">
           <p>
@@ -58,7 +57,7 @@ const profile = profileEntry.data;
           </p>
         </div>
         <div class="work-entry__copy">
-          <h2>
+          <h2 id={`${work.id}-title`}>
             {work.displayTitle
               ? work.displayTitle.map((line, index) => (
                   <span class="work-entry__title-line">
@@ -86,5 +85,5 @@ const profile = profileEntry.data;
         <WorkMedia media={work.media} />
       </article>
     ))}
-  </div>
+  </section>
 </BaseLayout>

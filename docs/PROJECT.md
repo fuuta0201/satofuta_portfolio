@@ -1,6 +1,6 @@
 # Futa Sato Portfolio Renewal — Project Control Document
 
-最終更新: 2026-12-08
+最終更新: 2026-12-10
 
 この文書は背景、仕様、設計、phase、意思決定、未解決事項、現在地、task索引の正本です。taskごとの計画と証拠は `docs/tasks/` が所有します。未確認情報は仮説、未決定、要確認として管理します。
 
@@ -11,11 +11,11 @@
 | プロジェクト名 | Futa Sato Portfolio Renewal |
 | 種別 | website |
 | 現在フェーズ | `P4` foundation／implementation |
-| 実行中タスク | `T-008`（in_progress） |
+| 実行中タスク | なし |
 | 次のreadyタスク | なし |
 | blocker | なし |
-| 最終検証 | 2026-12-09: Works responsive visual候補でPrettier、ESLint、Astro／TypeScript 17 files、3 routeのproduction build、harness checkが成功 |
-| 次に行うこと | Works responsive visualをownerがdesktop／mobileで確認し、commit判断する |
+| 最終検証 | 2026-12-10: Works仕上げ候補でPrettier、ESLint、Astro／TypeScript 17 files、3 routeのproduction build、harness checkが成功。4 articleと外部link contractを生成HTMLで確認 |
+| 次に行うこと | system verification／release準備taskを定義し、計画をowner reviewへ提示する |
 
 ## 1. Background and problem
 
@@ -447,7 +447,7 @@ Cloudflareは100% deployとrollbackでも数秒の伝播中にHTMLとassetのver
 | T-005 | P4 | application foundationを構築する | `docs/tasks/T-005-application-foundation.md` | done | required |
 | T-006 | P4 | トップページのvertical sliceを実装する | `docs/tasks/T-006-home-page-vertical-slice.md` | done | required |
 | T-007 | P4 | 開発serverをlocal networkへ公開する | `docs/tasks/T-007-local-network-dev-server.md` | done | required |
-| T-008 | P4 | Works一覧をproduction実装する | `docs/tasks/T-008-works-page.md` | in_progress | required |
+| T-008 | P4 | Works一覧をproduction実装する | `docs/tasks/T-008-works-page.md` | done | required |
 
 ## 13. Decision log
 

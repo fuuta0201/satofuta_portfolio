@@ -95,7 +95,7 @@
 - [ ] 4作品が承認済み順序で表示され、各作品のtitle、概要、役割、種別、年、技術、存在する公開linkを一覧内で確認できる。
 - [x] Freestyleとmy-ramenがWebPのdesktop／mobile sourceをviewportに応じて切り替え、寸法予約、alt、lazy loadingを維持する。
 - [x] app-design-harness-templateのlifecycle diagramとenvsampleのterminalが作品固有の処理をcode-nativeに表現し、accessible labelを持つ。
-- [ ] desktop、tablet、mobileでvisual hierarchy、可読性、通常scroll、semanticな読み順を保ち、横scrollを必須にしない。
+- [x] desktop、tablet、mobileでvisual hierarchy、可読性、通常scroll、semanticな読み順を保ち、横scrollを必須にしない。
 - [ ] keyboard focus、current page、external link、no-JS、画像失敗時、reduced motionで情報と操作を失わない。
 - [ ] 新しいclient dependencyや常設test layerを追加せず、`npm run check`とharness validationが成功する。
 - [ ] 各checkpointとtask全体が独立reviewを通過し、owner visual reviewが完了する。
@@ -110,6 +110,8 @@
 | manual responsive／visual review | not_run | desktop、tablet、mobileでowner確認予定 |
 | `python3 scripts/check_harness.py --mode project` | pass | 2026-12-09: media候補でproject mode成功 |
 | `git diff --check` | pass | 2026-12-09: whitespace errorなし |
+| responsive visual `npm run check` | pass | 2026-12-09: editorial grid候補でPrettier、ESLint、`astro check` 17 files・0 diagnostics、3 routeのproduction buildが成功 |
+| responsive visual browser review | pass | 2026-12-10: ownerがlocal `/works`のdesktop／mobile表示を確認し承認。Codex browser access hostが利用不能なため独立capture証拠はない |
 
 `done`ではresultを`pass`、`passed`、`success`、`not_applicable`のいずれかにする。
 
@@ -133,8 +135,8 @@
 
 | checkpoint | candidate base | independent review | owner result | commit |
 | --- | --- | --- | --- | --- |
-| `feat: Works一覧のmedia表現を実装` | `cb7d860` | pass | approved | self |
-| `feat: Works一覧のresponsive visualを実装` | pending | not_run | pending | pending |
+| `feat: Works一覧のmedia表現を実装` | `cb7d860` | pass | approved | `c130241` |
+| `feat: Works一覧のresponsive visualを実装` | `c130241` | pass | approved | self |
 | `feat: Works一覧の導線と仕上げを実装` | pending | not_run | pending | pending |
 
 ## Decisions and discoveries
@@ -143,10 +145,13 @@
 - source PNGはGit履歴から復元できるため、public配信には変換後WebPだけを残し、未使用PNGをartifactへ含めない。
 - WebPは`cwebp` quality 84で変換し、4枚合計を419,976 bytesまで削減した。schemaとbuild時validationはWebP signature、VP8／VP8L／VP8X寸法を検証する。
 - media checkpointの独立reviewは初回`changes_required`。commit承認手順の矛盾とcode-native mediaの詳細textがaccessibility treeから除外される点を修正し、semantic `figure`／`figcaption`と可視`ol`／`pre`へ変更した。再reviewはfindingなしの`pass`。
+- responsive visualはdesktopで4/8、tabletで5/7の非対称gridとsticky copy、mobileでsemantic順の1 columnへ切り替える。code-native mediaはmobileで縦方向へ展開し、Works固有のclient JavaScriptを追加しない。
+- responsive visual checkpointの独立reviewは初回`pass_with_non_blocking_findings`。Freestyleの分割見出しにsemanticな空白を追加し、生成HTMLを正本どおり`Freestyle 栁屋商会`へ修正した。再reviewはfindingなしの`pass`。
+- ownerは2026-12-10にlocalのdesktop／mobile表示を確認し、responsive visual checkpointを承認した。
 
 ## Handoff
 
-- Completed: plan approval、3 checkpoint、asset方針、media実装・機械検証・独立reviewを完了。
-- Remaining: media checkpointのowner review／commit、responsive visual、導線／fallback、owner visual review、task全体review。
-- Next action: media checkpointの変更file、検証、review結果、commit予定messageをownerへ提示する。
+- Completed: plan approval、media checkpointのcommit、responsive visual実装・機械検証・独立review・owner reviewを完了。
+- Remaining: responsive visualのcommit、導線／fallback、task全体review。
+- Next action: responsive visual checkpointをcommitする。
 - Do not touch: 作品detail、管理画面、DB、auth、deploy、hosting、domain／DNS、未確認content。

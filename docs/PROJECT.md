@@ -14,8 +14,8 @@
 | 実行中タスク | `T-008`（in_progress） |
 | 次のreadyタスク | なし |
 | blocker | なし |
-| 最終検証 | 2026-12-09: Works media候補でPrettier、ESLint、Astro／TypeScript 17 files、3 routeのproduction build、harness checkが成功。4枚のWebPは合計419,976 bytes |
-| 次に行うこと | Works media checkpointのowner commit review後、responsive visual実装へ進む |
+| 最終検証 | 2026-12-09: Works responsive visual候補でPrettier、ESLint、Astro／TypeScript 17 files、3 routeのproduction build、harness checkが成功 |
+| 次に行うこと | Works responsive visualをownerがdesktop／mobileで確認し、commit判断する |
 
 ## 1. Background and problem
 

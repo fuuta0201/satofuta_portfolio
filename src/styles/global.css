@@ -334,18 +334,34 @@
   }
 
   .works-intro {
-    min-height: 70svh;
-    padding: clamp(8rem, 16vw, 14rem) var(--gutter) 5rem;
+    display: grid;
+    align-content: space-between;
+    min-height: 78svh;
+    padding: clamp(7rem, 12vw, 10rem) var(--gutter) clamp(3rem, 6vw, 5rem);
+    border-bottom: 1px solid var(--line);
   }
   .works-intro h1 {
-    margin-block: 3rem 2rem;
-    font-size: clamp(5rem, 18vw, 18rem);
+    align-self: center;
+    margin-block: clamp(4rem, 10vw, 8rem);
+    font-size: clamp(6rem, 20vw, 20rem);
+    font-weight: 820;
     font-style: italic;
+    line-height: 0.7;
+    letter-spacing: -0.1em;
     transform: rotate(-1.5deg);
   }
   .works-intro h1 span,
   .not-found h1 span {
     color: var(--blue);
+  }
+  .works-intro > p:last-child {
+    justify-self: end;
+    max-width: 30rem;
+    color: var(--muted);
+    font-size: clamp(1rem, 1.5vw, 1.25rem);
+  }
+  .works-list {
+    display: grid;
   }
   .not-found {
     display: grid;
@@ -358,20 +374,87 @@
     font-size: clamp(4.25rem, 14vw, 12rem);
   }
   .work-entry {
+    --entry-line: var(--line);
+
     display: grid;
-    grid-template-columns: 4fr 8fr;
+    grid-template-columns: minmax(15rem, 4fr) minmax(0, 8fr);
+    grid-template-rows: auto 1fr;
     gap: clamp(2rem, 5vw, 6rem);
-    padding: var(--space-section) var(--gutter);
-    border-top: 1px solid var(--line);
+    min-height: 100svh;
+    padding: clamp(2rem, 4vw, 3rem) var(--gutter) clamp(6rem, 10vw, 10rem);
+    border-bottom: 1px solid var(--entry-line);
   }
-  .work-entry__meta,
+  .work-entry.section--dark {
+    --entry-line: rgb(255 255 255 / 18%);
+  }
+  .work-entry__meta {
+    display: flex;
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    gap: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--entry-line);
+  }
   .work-entry__copy {
+    position: sticky;
+    top: calc(var(--header-height) + 2rem);
     display: grid;
+    align-self: start;
     align-content: start;
-    gap: 1.5rem;
+    gap: clamp(1.25rem, 2vw, 2rem);
+    padding-top: clamp(1rem, 3vw, 2.5rem);
+  }
+  .work-entry__copy h2 {
+    max-width: 8.5em;
+    font-size: clamp(3.25rem, 5.8vw, 7rem);
+    font-style: italic;
+    text-wrap: balance;
+  }
+  .work-entry__title-line {
+    display: block;
+    white-space: nowrap;
+  }
+  .work-entry__copy > p:not(.metadata-line) {
+    max-width: 32rem;
+    color: var(--muted);
+  }
+  .section--dark .work-entry__copy > p:not(.metadata-line) {
+    color: rgb(244 244 240 / 68%);
+  }
+  .work-entry .metadata-line {
+    padding-top: 1rem;
+    border-top: 1px solid var(--entry-line);
+    color: var(--blue);
+    line-height: 1.5;
+  }
+  .section--dark .work-entry__copy .metadata-line {
+    color: var(--blue-on-dark);
+  }
+  .work-entry .tag-list li {
+    border-color: var(--entry-line);
+    border-radius: 999px;
+    color: var(--muted);
+  }
+  .section--dark .tag-list li {
+    color: rgb(244 244 240 / 68%);
+  }
+  .work-entry .link-row {
+    margin-top: 0.5rem;
   }
   .work-entry .work-media {
-    grid-column: 1 / -1;
+    grid-column: 2;
+    align-self: center;
+    border-color: var(--entry-line);
+    border-radius: clamp(0.75rem, 2vw, 1.5rem);
+    box-shadow: 0 2rem 6rem rgb(0 0 0 / 12%);
+    transform: rotate(-0.75deg);
+  }
+  .work-entry:nth-child(even) .work-media {
+    transform: rotate(0.75deg);
+  }
+  .work-entry.section--dark .work-media {
+    background: #16171c;
+    box-shadow: 0 2rem 7rem rgb(0 0 0 / 36%);
   }
 
   @media (max-width: 61.25rem) {
@@ -386,6 +469,9 @@
     }
     .featured__layout {
       grid-template-columns: 5fr 7fr;
+    }
+    .work-entry {
+      grid-template-columns: minmax(14rem, 5fr) minmax(0, 7fr);
     }
   }
 
@@ -469,6 +555,50 @@
     .featured__visual {
       width: calc(100% + var(--gutter));
     }
+    .works-intro {
+      min-height: 70svh;
+      padding-top: 7rem;
+      padding-bottom: 3rem;
+    }
+    .works-intro h1 {
+      margin-block: 4rem;
+      font-size: clamp(4.75rem, 21vw, 7rem);
+    }
+    .works-intro > p:last-child {
+      justify-self: start;
+    }
+    .work-entry {
+      grid-template-rows: auto;
+      gap: 2rem;
+      min-height: auto;
+      padding-block: 2rem clamp(6rem, 20vw, 8rem);
+    }
+    .work-entry__meta,
+    .work-entry__copy,
+    .work-entry .work-media {
+      grid-column: 1;
+    }
+    .work-entry__meta {
+      align-items: flex-start;
+    }
+    .work-entry__meta p:last-child {
+      max-width: 12rem;
+      text-align: right;
+    }
+    .work-entry__copy {
+      position: static;
+      padding-top: 1rem;
+    }
+    .work-entry__copy h2 {
+      font-size: clamp(3.25rem, 15vw, 5.5rem);
+    }
+    .work-entry .work-media {
+      width: 100%;
+      transform: rotate(-0.4deg);
+    }
+    .work-entry:nth-child(even) .work-media {
+      transform: rotate(0.4deg);
+    }
   }
 
   @media (max-width: 30rem) {
@@ -479,6 +609,12 @@
       align-items: flex-start;
       flex-direction: column;
       gap: 1rem;
+    }
+    .work-entry__copy h2 {
+      font-size: clamp(2.75rem, 14vw, 4.5rem);
+    }
+    .work-entry__title-line {
+      white-space: normal;
     }
   }
 }
@@ -796,9 +932,41 @@
   .work-media__terminal strong {
     color: #8ce5b5;
   }
+  .work-entry .work-media {
+    border-color: var(--entry-line);
+  }
+  .work-entry.section--dark .work-media {
+    background: #16171c;
+  }
+  .section--dark .work-entry__copy .metadata-line {
+    color: var(--blue-on-dark);
+  }
   @media (max-width: 47.5rem) {
     .work-media--image {
       --media-ratio: var(--media-ratio-mobile);
+    }
+    .work-entry .work-media--diagram,
+    .work-entry .work-media--terminal {
+      aspect-ratio: auto;
+      min-height: 30rem;
+    }
+    .work-media__diagram ol {
+      grid-template-columns: 1fr;
+    }
+    .work-media__diagram li {
+      grid-template-columns: 2rem 1fr auto;
+      align-items: center;
+      border-right: 1px solid currentColor;
+      border-bottom: 0;
+    }
+    .work-media__diagram li:last-child {
+      border-bottom: 1px solid currentColor;
+    }
+    .work-media__diagram li:not(:last-child)::after {
+      top: auto;
+      right: 50%;
+      bottom: -0.45rem;
+      transform: translateX(50%) rotate(135deg);
     }
   }
 }

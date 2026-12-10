@@ -58,7 +58,16 @@ const profile = profileEntry.data;
           </p>
         </div>
         <div class="work-entry__copy">
-          <h2>{work.title}</h2>
+          <h2>
+            {work.displayTitle
+              ? work.displayTitle.map((line, index) => (
+                  <span class="work-entry__title-line">
+                    {line}
+                    {index === 0 ? " " : ""}
+                  </span>
+                ))
+              : work.title}
+          </h2>
           <p>{work.summary}</p>
           <p class="metadata-line">{work.role.join(" / ")}</p>
           <ul class="tag-list" aria-label="使用技術">

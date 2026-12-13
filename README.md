@@ -93,7 +93,7 @@ SITE_URL=https://portfolio.example.com npm run build
 
 ### Workers Buildsの設定
 
-初回のCloudflare接続に先立つ公開タスクで、`package.json` の `packageManager` に検証済みの `npm@11.20.0` を指定し、`wrangler.jsonc` のトップレベルに空の `"previews": {}` を追加します。`.node-version` でNode.jsを選び、`packageManager` でWorkers Buildsが使うnpmを選びます。静的アセットの設定は `wrangler.jsonc` のトップレベルに置きます。 [ビルド環境のバージョン指定](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/#package-manager-versions)・[Previewの設定](https://developers.cloudflare.com/workers/previews/configuration/#what-goes-in-the-previews-block)
+Workers Buildsは `.node-version` のNode.jsと `package.json` の `packageManager` に指定したnpmを使います。`wrangler.jsonc` のトップレベルに静的アセットの設定と空の `previews` を置いています。 [ビルド環境のバージョン指定](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/#package-manager-versions)・[Previewの設定](https://developers.cloudflare.com/workers/previews/configuration/#what-goes-in-the-previews-block)
 
 | 項目                           | 設定                                                                               |
 | ------------------------------ | ---------------------------------------------------------------------------------- |

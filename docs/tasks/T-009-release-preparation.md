@@ -10,7 +10,7 @@
 | Owner review | required — 公開metadata、brand asset、release手順と全commit候補を確認するため |
 | Plan approval | approved |
 | Review base | `205f023` |
-| Review head | self |
+| Review head | `828be46` |
 
 ## 目的
 
@@ -123,7 +123,8 @@
 ## Independent review
 
 - Reviewer context: fresh / no implementation conversation
-- Review range: `205f023..self` + remaining uncommitted diff
+- Review range: `205f023..828be46` + remaining uncommitted diff
+- この記録の未コミット差分はレビュー時の第2チェックポイント候補を指す。候補は `828be46` に収録済みで、以降の差分は対象外。
 - Verdict: pass
 - 完了値: `pass` または `pass_with_non_blocking_findings`
 - Findings: Workers Buildsのnpm選択とPreview設定、初回公開時の復旧判断、後続タスクの参照表記。
@@ -142,7 +143,7 @@
 | checkpoint | candidate base | independent review | owner result | commit |
 | --- | --- | --- | --- | --- |
 | `fix: 公開metadataとrelease assetsを整備` | `205f023` | pass | approved | `32dfbc1` |
-| `docs: release検証と更新手順を整備` | `32dfbc1` | pass | approved | self |
+| `docs: release検証と更新手順を整備` | `32dfbc1` | pass | approved | `828be46` |
 
 ## Decisions and discoveries
 

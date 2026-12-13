@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| Status | in_progress |
+| Status | done |
 | Phase | P5 |
 | Linked specs | `G-002`, `G-003`, `J-001`, `J-002`, `FR-001`, `FR-002`, `FR-005`, `FR-009`〜`FR-011`, `QR-001`〜`QR-006`, `D-004`, `UI-001`〜`UI-007` |
 | Depends on | `T-005`, `T-006`, `T-008` |
@@ -10,7 +10,7 @@
 | Owner review | required — 公開metadata、brand asset、release手順と全commit候補を確認するため |
 | Plan approval | approved |
 | Review base | `205f023` |
-| Review head | pending |
+| Review head | self |
 
 ## 目的
 
@@ -80,7 +80,7 @@
 - Risk: OGP visualがサイト本体のbrandと一致しない、またはSNS上で文字が切れる。
 - Recovery / rollback: 1200×630のsafe area内へ主要文字を置き、編集可能なSVG sourceからPNGを再生成する。
 - Risk: release手順が外部serviceの現行UIや権限を推測して誤る。
-- Recovery / rollback: repositoryで確定できるbuild contractと確認項目だけを文書化し、外部操作はT-010で公式情報と実環境を確認して別承認する。
+- Recovery / rollback: リポジトリで確定できるビルドの契約と確認項目を文書化する。外部操作は後続の公開タスクで公式情報と実環境を再確認し、別途承認を得る。
 
 ## Approval gate
 
@@ -98,9 +98,9 @@
 - [x] `/`、`/works`、`/404.html`がroute固有のtitle／descriptionと共通OGP／Twitter Card／theme colorを持つ。
 - [x] production URL未設定時は誤ったcanonical、`og:url`、絶対OGP URLを出さず、設定後に同じlayoutから出力できる。
 - [x] faviconとOGPのfile存在、形式、寸法、生成HTML参照を機械的に確認できる。
-- [ ] READMEとrelease手順がWebP、local verification、Cloudflare Preview／production、smoke、rollbackの現行contractを説明する。
+- [x] READMEとrelease手順がWebP、local verification、Cloudflare Preview／production、smoke、rollbackの現行contractを説明する。
 - [x] analytics、tracking、個人メール、runtime secret、新しい常設test layerを追加していない。
-- [ ] 各checkpointとtask全体が独立reviewを通過し、owner reviewが完了する。
+- [x] 各checkpointとtask全体が独立reviewを通過し、owner reviewが完了する。
 
 ## Verification
 
@@ -112,32 +112,37 @@
 | OGP／favicon検証 | pass | 2026-12-13。PNG 1200×630・RGBで、`rsvg-convert design/assets/og-image.svg` の出力とバイト単位で一致。faviconは有効なSVGとして存在し、独立レビューでOGPを目視確認 |
 | `python3 scripts/check_harness.py --mode project` | pass | 2026-12-13。project mode成功 |
 | `git diff --check HEAD` | pass | 2026-12-13。空白エラーなし |
-| release procedure review | not_run | 2つ目のcheckpointで実行 |
+| クリーンインストールと品質チェック | pass | 2026-12-13。コミット `32dfbc1` の一時コピー、Node.js 26.13.1／npm 11.20.0で `npm ci` と `SITE_URL= npm run check` に成功。README編集後の作業ツリーでも品質チェックに成功 |
+| Astro PreviewのHTTP確認 | pass | 2026-12-13。3ページ、Works 4件、主要アンカー、外部HTTPSリンクの属性、画像・CSS・favicon・OGPの7ファイル、`Set-Cookie` がないことを確認 |
+| Chromeでの導線確認 | pass | 2026-12-13。1280pxのJavaScript有効時と390pxの無効時に、キーボードでのスキップリンクへのフォーカス、AboutとWorksへの移動、画面幅に応じたWebP、外部リクエスト・Cookieがないことを確認。実機と他のブラウザーは未検証 |
+| Wranglerのローカル配信 | pass | 2026-12-13。Wrangler 4.173.1の `dev --local` でトップ、Works、favicon、OGPにHTTP 200、`/works` に307、未知のパスにカスタム404を確認。実環境のPreview・本番配信・復旧は公開タスクで検証する |
+| 公開手順の照合 | pass | 2026-12-13。Workers Builds、Worker Previews、ロールバックの設定と手順をREADMEからリンクした公式資料およびリポジトリ設定と照合 |
 
 `done`ではresultを`pass`、`passed`、`success`、`not_applicable`のいずれかにする。
 
 ## Independent review
 
 - Reviewer context: fresh / no implementation conversation
-- Review range: pending
-- Verdict: not_run
+- Review range: `205f023..self` + remaining uncommitted diff
+- Verdict: pass
 - 完了値: `pass` または `pass_with_non_blocking_findings`
-- Findings: pending
-- Re-review: pending
+- Findings: Workers Buildsのnpm選択とPreview設定、初回公開時の復旧判断、後続タスクの参照表記。
+- Re-review: 2026-12-13。第2チェックポイントは当時のHEAD `32dfbc1` からの未コミット差分、タスク全体は `205f023..32dfbc1` とその差分を確認。両方 `pass`、残存指摘なし。実環境のCloudflare配信・復旧、SNS上の表示、実機と他ブラウザーは未検証。
 
 ## Owner review
 
 - Required: yes
 - Reason: 全commit候補に加え、OGP visualとrelease判断を人が確認する必要があるため
-- Result: pending
+- Result: approved
+- 2026-12-13にオーナーがREADMEの `SITE_URL= npm run check` の意図を確認し、第2チェックポイントのローカルコミットを承認した。
 - 完了値: 全checkpointが承認済みなら`approved`
 
 ### Commit review log
 
 | checkpoint | candidate base | independent review | owner result | commit |
 | --- | --- | --- | --- | --- |
-| `fix: 公開metadataとrelease assetsを整備` | `205f023` | pass | approved | self |
-| `docs: release検証と更新手順を整備` | pending | not_run | pending | pending |
+| `fix: 公開metadataとrelease assetsを整備` | `205f023` | pass | approved | `32dfbc1` |
+| `docs: release検証と更新手順を整備` | `32dfbc1` | pass | approved | self |
 
 ## Decisions and discoveries
 
@@ -148,10 +153,13 @@
 - 画像修正後の独立レビューは `changes_required`。指摘を受け、`SITE_URL` をHTTP(S)のオリジンに制限し、設定エラーには入力値を含めない。ページのメタデータで使う氏名、肩書き、紹介文は既存のプロフィール項目から生成する。共有画像の代替テキストには画像内の文言を使う。
 - 2026-12-13の再レビューでは、URLの正規化で消えるパスも拒否する修正を確認し、最終判定は `pass`。未コミット差分全体と追跡外ファイル、URL設定、ビルド済みHTML、OGPの再生成を確認した。公開環境とSNSの実表示は未検証。
 - 2026-12-13にオーナーが第1チェックポイントの修正版をローカルへコミットすることを承認した。
+- 第1チェックポイントのコミット後にハーネスがT-008の `self` を検証できなくなったため、T-008のレビュー記録3箇所を実際のコミット `205f023` に固定した。
+- 第2チェックポイントの独立レビューで、Workers Builds用のnpmバージョン指定とPreview用のWrangler設定が公開前に必要と分かった。READMEに公式資料と初回接続の前提を追記した。設定ファイルへの反映と実環境での確認は公開タスクに含める。
+- クリーンインストール時のnpm監査は既存ロックファイルに低1件・中4件を報告した。`npm audit --omit=dev` に残る中4件はAstroからSVGOを経由する `css-what@7.0.0` の指摘とその依存関係。公開成果物の配信は静的ファイルで、依存更新とビルド時の影響確認は公開前の判断に残す。 [GHSA-4x64-245j-54h4](https://github.com/advisories/GHSA-4x64-245j-54h4)・[GHSA-2xp8-p559-r942](https://github.com/advisories/GHSA-2xp8-p559-r942)・[GHSA-9j36-46c5-8qff](https://github.com/advisories/GHSA-9j36-46c5-8qff)
 
 ## Handoff
 
-- Completed: plan approval、公開metadata／release assetの実装と機械検証。
-- Remaining: 第2チェックポイント、タスク全体の独立レビュー。
-- Next action: READMEに公開検証と復旧手順を記載する。
+- Completed: 公開メタデータと公開手順、ローカル配信の検証、2つのチェックポイントの独立レビューとオーナー承認。
+- Remaining: 後続の公開タスクでCloudflare実環境の設定、配信検証と復旧リハーサルを行う。
+- Next action: 後続の公開タスクの計画を作る。
 - Do not touch: deploy、外部service設定、domain／DNS、Netlify、production URL実値、analytics、管理画面。

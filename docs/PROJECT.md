@@ -11,11 +11,11 @@
 | プロジェクト名 | Futa Sato Portfolio Renewal |
 | 種別 | website |
 | 現在フェーズ | `P5` system verification／release |
-| 実行中タスク | `T-009` 公開前のsystem verificationとrelease準備 |
+| 実行中タスク | なし |
 | 次のreadyタスク | なし |
 | blocker | なし |
-| 最終検証 | 2026-12-13: 公開メタデータの修正版で品質チェック、3ページの本番用ビルド、URL設定とプロフィール変更の検証、OGPの再生成、ハーネス検証が成功 |
-| 次に行うこと | `T-009`の第2チェックポイントで公開検証と復旧手順を整備する |
+| 最終検証 | 2026-12-13: クリーンインストール、3ページの本番用ビルド、AstroとWranglerでのローカル配信検証が成功 |
+| 次に行うこと | Cloudflareの初回接続、公開前検証、復旧リハーサルの計画を作る |
 
 ## 1. Background and problem
 
@@ -448,7 +448,7 @@ Cloudflareは100% deployとrollbackでも数秒の伝播中にHTMLとassetのver
 | T-006 | P4 | トップページのvertical sliceを実装する | `docs/tasks/T-006-home-page-vertical-slice.md` | done | required |
 | T-007 | P4 | 開発serverをlocal networkへ公開する | `docs/tasks/T-007-local-network-dev-server.md` | done | required |
 | T-008 | P4 | Works一覧をproduction実装する | `docs/tasks/T-008-works-page.md` | done | required |
-| T-009 | P5 | 公開前のsystem verificationとrelease準備 | `docs/tasks/T-009-release-preparation.md` | in_progress | required |
+| T-009 | P5 | 公開前のsystem verificationとrelease準備 | `docs/tasks/T-009-release-preparation.md` | done | required |
 
 ## 13. Decision log
 

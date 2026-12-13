@@ -10,7 +10,7 @@
 | Owner review | required — Worksのvisual、content hierarchy、responsive表現と全commit候補を確認するため |
 | Plan approval | approved |
 | Review base | `cb7d860` |
-| Review head | self |
+| Review head | `205f023` |
 
 ## 目的
 
@@ -124,7 +124,7 @@
 ## Independent review
 
 - Reviewer context: fresh / no implementation conversation
-- Review range: `cb7d860..self` + remaining uncommitted diff
+- Review range: `cb7d860..205f023` + remaining uncommitted diff
 - Verdict: pass_with_non_blocking_findings
 - 完了値: `pass` または `pass_with_non_blocking_findings`
 - Findings: 初回medium 1件（tablet、keyboard focus、screen reader、画像失敗、reduced motion、代表browserの手動証拠不足）はowner manual matrixとresidual risk受容で解消。残存low 1件はPROJECT next actionの同期だけで、完了文書更新時に修正
@@ -143,7 +143,7 @@
 | --- | --- | --- | --- | --- |
 | `feat: Works一覧のmedia表現を実装` | `cb7d860` | pass | approved | `c130241` |
 | `feat: Works一覧のresponsive visualを実装` | `c130241` | pass | approved | `46cbf04` |
-| `feat: Works一覧の導線と仕上げを実装` | `46cbf04` | pass | approved | self |
+| `feat: Works一覧の導線と仕上げを実装` | `46cbf04` | pass | approved | `205f023` |
 
 ## Decisions and discoveries
 

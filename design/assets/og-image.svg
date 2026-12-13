@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f7f7f4"/>
+  <rect x="48" y="48" width="1104" height="534" rx="28" fill="none" stroke="#111111" stroke-width="2"/>
+  <path d="M48 174h1104" stroke="#111111" stroke-width="2"/>
+  <rect x="48" y="48" width="322" height="126" rx="28" fill="#0b0b0d"/>
+  <path d="M342 48h28v28" fill="#0b0b0d"/>
+  <circle cx="1095" cy="111" r="18" fill="#2d4bff"/>
+  <text x="84" y="103" fill="#f4f4f0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20" letter-spacing="2">PORTFOLIO / 2026</text>
+  <text x="84" y="142" fill="#7187ff" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="17" letter-spacing="1.5">DESIGN × ENGINEERING</text>
+  <text x="84" y="338" fill="#111111" font-family="Arial, Helvetica, sans-serif" font-size="172" font-weight="800" letter-spacing="-8">FUTA</text>
+  <text x="84" y="500" fill="#111111" font-family="Arial, Helvetica, sans-serif" font-size="172" font-weight="800" letter-spacing="-8">SATO</text>
+  <rect x="764" y="229" width="328" height="264" rx="132" fill="#2d4bff" transform="rotate(-2 928 361)"/>
+  <rect x="800" y="265" width="256" height="192" rx="96" fill="#f7f7f4"/>
+  <path d="M928 265v192M800 361h256" stroke="#111111" stroke-width="2" opacity=".28"/>
+  <circle cx="928" cy="361" r="14" fill="#111111"/>
+  <text x="84" y="548" fill="#666666" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="19" letter-spacing="1.5">WEB FRONTEND ENGINEER</text>
+</svg>

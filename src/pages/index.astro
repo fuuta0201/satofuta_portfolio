@@ -29,6 +29,7 @@ const featured = works[0].data;
 <BaseLayout
   title={`${profile.name} — ${profile.role}`}
   description={profile.introduction}
+  siteName={profile.name}
   socialLinks={profile.socialLinks.filter((link) => link.isPublic)}
 >
   <Hero

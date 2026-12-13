@@ -26,7 +26,8 @@ const profile = profileEntry.data;
 
 <BaseLayout
   title={`Works — ${profile.name}`}
-  description="Futa Satoの個人開発と制作物。"
+  description={`${profile.name}の個人開発と制作物。`}
+  siteName={profile.name}
   socialLinks={profile.socialLinks.filter((link) => link.isPublic)}
 >
   <header class="works-intro">

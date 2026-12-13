@@ -1,6 +1,6 @@
 # Futa Sato Portfolio Renewal — Project Control Document
 
-最終更新: 2026-12-10
+最終更新: 2026-12-13
 
 この文書は背景、仕様、設計、phase、意思決定、未解決事項、現在地、task索引の正本です。taskごとの計画と証拠は `docs/tasks/` が所有します。未確認情報は仮説、未決定、要確認として管理します。
 
@@ -10,12 +10,12 @@
 | --- | --- |
 | プロジェクト名 | Futa Sato Portfolio Renewal |
 | 種別 | website |
-| 現在フェーズ | `P4` foundation／implementation |
-| 実行中タスク | なし |
+| 現在フェーズ | `P5` system verification／release |
+| 実行中タスク | `T-009` 公開前のsystem verificationとrelease準備 |
 | 次のreadyタスク | なし |
 | blocker | なし |
-| 最終検証 | 2026-12-10: Works仕上げ候補でPrettier、ESLint、Astro／TypeScript 17 files、3 routeのproduction build、harness checkが成功。4 articleと外部link contractを生成HTMLで確認 |
-| 次に行うこと | system verification／release準備taskを定義し、計画をowner reviewへ提示する |
+| 最終検証 | 2026-12-13: 公開メタデータの修正版で品質チェック、3ページの本番用ビルド、URL設定とプロフィール変更の検証、OGPの再生成、ハーネス検証が成功 |
+| 次に行うこと | `T-009`の第2チェックポイントで公開検証と復旧手順を整備する |
 
 ## 1. Background and problem
 
@@ -429,8 +429,8 @@ Cloudflareは100% deployとrollbackでも数秒の伝播中にHTMLとassetのver
 | P1 | product discovery | users、journeys、content、移行対象、成功条件のowner承認 | done |
 | P2 | technology／architecture | design要件に基づくstack、hosting、boundaries、spikeの承認 | done |
 | P3 | experience／design system | IA、visual direction、motion／interaction、component contractの承認 | done |
-| P4 | foundation／implementation | development、機械検証、previewとvertical slicesの成立 | ready |
-| P5 | system verification／release | 品質gate、rollback、owner release承認 | planned |
+| P4 | foundation／implementation | development、機械検証、previewとvertical slicesの成立 | done |
+| P5 | system verification／release | 品質gate、rollback、owner release承認 | in_progress |
 
 ### 12.2 Dependency order
 
@@ -448,6 +448,7 @@ Cloudflareは100% deployとrollbackでも数秒の伝播中にHTMLとassetのver
 | T-006 | P4 | トップページのvertical sliceを実装する | `docs/tasks/T-006-home-page-vertical-slice.md` | done | required |
 | T-007 | P4 | 開発serverをlocal networkへ公開する | `docs/tasks/T-007-local-network-dev-server.md` | done | required |
 | T-008 | P4 | Works一覧をproduction実装する | `docs/tasks/T-008-works-page.md` | done | required |
+| T-009 | P5 | 公開前のsystem verificationとrelease準備 | `docs/tasks/T-009-release-preparation.md` | in_progress | required |
 
 ## 13. Decision log
 
@@ -495,3 +496,4 @@ taskのcommand結果、review、handoffは各task fileだけに記録する。�
 | path | owner | 分離理由 | 更新契機 |
 | --- | --- | --- | --- |
 | `design/prototypes/t004-visual-directions/` | `T-004` | framework選定前にvisual、responsive、motionの複数案を比較する破棄可能なstatic prototype | ownerのvisual案選択、interaction修正、T-004完了時の保持／削除判断 |
+| `design/assets/og-image.svg` | `T-009` | 公開用OGP PNGをbrandに合わせて再生成できる編集可能なsourceとして保持する | OGPのvisual、文言、寸法を変更するとき |

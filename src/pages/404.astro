@@ -17,7 +17,9 @@ const profile = profileEntry.data;
 <BaseLayout
   title={`404 — ${profile.name}`}
   description="ページが見つかりませんでした。"
+  siteName={profile.name}
   socialLinks={profile.socialLinks.filter((link) => link.isPublic)}
+  noindex
 >
   <section class="not-found" aria-labelledby="not-found-title">
     <p class="eyebrow">404 / Not found</p>

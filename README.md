@@ -95,21 +95,21 @@ SITE_URL=https://portfolio.example.com npm run build
 
 Workers Buildsは `.node-version` のNode.jsと `package.json` の `packageManager` に指定したnpmを使います。`wrangler.jsonc` のトップレベルに静的アセットの設定と空の `previews` を置いています。 [ビルド環境のバージョン指定](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/#package-manager-versions)・[Previewの設定](https://developers.cloudflare.com/workers/previews/configuration/#what-goes-in-the-previews-block)
 
-| 項目                           | 設定                                                                               |
-| ------------------------------ | ---------------------------------------------------------------------------------- |
-| ルートディレクトリ             | リポジトリルート                                                                   |
-| Node.js                        | `.node-version` のバージョン。ビルドログでNode.jsとnpmのバージョンを確認           |
-| 依存のインストール             | `SKIP_DEPENDENCY_INSTALL=1` をビルド変数に設定し、ビルドコマンドで `npm ci` を実行 |
-| ビルドコマンド                 | `npm ci && npm run check`                                                          |
-| 本番ブランチ・デプロイコマンド | `main`、`npx wrangler deploy`                                                      |
-| Preview・Previewコマンド       | 本番以外のブランチで有効にし、`npx wrangler preview` を使用                        |
-| `SITE_URL`                     | 本番ビルドにだけ、承認済みの公開HTTPSオリジンを設定。Previewでは未設定             |
+| 項目                           | 設定                                                                                       |
+| ------------------------------ | ------------------------------------------------------------------------------------------ |
+| ルートディレクトリ             | リポジトリルート                                                                           |
+| Node.js                        | `.node-version` のバージョン。ビルドログでNode.jsとnpmのバージョンを確認                   |
+| 依存のインストール             | `SKIP_DEPENDENCY_INSTALL=1` をビルド変数に設定し、ビルドコマンドで `npm ci` を実行         |
+| ビルドコマンド                 | `npm ci && npm run check`                                                                  |
+| 本番ブランチ・デプロイコマンド | `main`、`npx wrangler deploy`                                                              |
+| Preview・Previewコマンド       | 自動Previewは現在オフ。`develop` に限定できる場合に有効にし、`npx wrangler preview` を使用 |
+| `SITE_URL`                     | 本番ビルドにだけ、承認済みの公開HTTPSオリジンを設定。Previewでは未設定                     |
 
 Cloudflare接続時に、ビルド変数の本番・Previewそれぞれの設定と、`main` へのマージ前に必要なGitHubチェックが実際に有効かを確認します。 [Workers Buildsの設定](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)・[ビルド環境](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/)・[ブランチ設定](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/)
 
 ### Preview・本番のスモークテスト
 
-1. Previewは対象コミットに対応する `workers.dev` のデプロイURLを使い、トップとWorksのHTTPレスポンスに `X-Robots-Tag: noindex` があることを確認します。HTMLではcanonical、`og:url`、共有画像URLが省略されていることも確認します。 [Cloudflare Worker Previews](https://developers.cloudflare.com/workers/previews/)
+1. Previewを使用するときは、対象コミットに対応する `workers.dev` のデプロイURLを使い、トップとWorksのHTTPレスポンスに `X-Robots-Tag: noindex` があることを確認します。HTMLではcanonical、`og:url`、共有画像URLが省略されていることも確認します。 [Cloudflare Worker Previews](https://developers.cloudflare.com/workers/previews/)
 2. トップと `/works/` はHTTP 200、`/works` は `/works/` へリダイレクト、未知のパスはカスタムページでHTTP 404になることを確認します。favicon、OGP、作品画像、HTMLが参照するCSS・スクリプトを取得できることも確認します。
 3. 公開後は手順2を本番URLで実施します。トップとWorksがインデックス可能で、canonicalと `og:url` が承認済みURLを指すことを確認します。OGP画像の公開URLとSNSの共有プレビューも確認します。
 4. コミットSHA、デプロイ先、CloudflareのバージョンID、確認時刻、結果を公開タスクに記録します。

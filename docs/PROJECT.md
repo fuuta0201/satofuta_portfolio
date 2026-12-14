@@ -1,6 +1,6 @@
 # Futa Sato Portfolio Renewal — Project Control Document
 
-最終更新: 2026-12-13
+最終更新: 2026-12-14
 
 この文書は背景、仕様、設計、phase、意思決定、未解決事項、現在地、task索引の正本です。taskごとの計画と証拠は `docs/tasks/` が所有します。未確認情報は仮説、未決定、要確認として管理します。
 
@@ -11,11 +11,11 @@
 | プロジェクト名 | Futa Sato Portfolio Renewal |
 | 種別 | website |
 | 現在フェーズ | `P5` system verification／release |
-| 実行中タスク | `T-010` Cloudflareの初回接続と公開前リハーサル |
+| 実行中タスク | なし |
 | 次のreadyタスク | なし |
 | blocker | なし |
-| 最終検証 | 2026-12-13: T-010の設定候補でクリーンインストール、公開URLの有無でのビルド、Wranglerローカル配信、ハーネス検証が成功 |
-| 次に行うこと | CloudflareとGitHubの接続先と初回ビルド条件を読み取りで確認し、外部操作の承認を得る |
+| 最終検証 | 2026-12-14: Cloudflareの本番配信と、`main` の自動ビルド有効・Preview自動ビルド無効・キャッシュ無効の保存を確認 |
+| 次に行うこと | 次回の `main` 更新でCloudflare自動配信を確認する |
 
 ## 1. Background and problem
 
@@ -395,10 +395,10 @@ unit、interaction、E2E、automatic accessibility scan、Lighthouse等は常設
 | environment | purpose | source / branch | data / service boundary | deploy trigger | approval |
 | --- | --- | --- | --- | --- | --- |
 | local | 開発と検証 | working tree | 外部serviceは原則fixture | manual | none |
-| preview/staging | owner reviewとrelease候補検証 | `main`以外のbranch／PR | static `dist/`、runtime secret／production dataなし。indexing禁止をrelease前に検証 | pushでWorkers Builds Previewを自動更新。外部接続設定は別承認後 | taskごと |
-| production | 公開portfolio | `main` | static `dist/`、承認済みpublic content、analytics／runtime secret／管理画面／DBなし | required check済みPRを`main`へmerge後、Workers Buildsが自動build／deploy。接続設定と初回deployは別承認後 | merge／release時にowner |
+| preview/staging | 必要時の確認 | `develop` のみ | static `dist/`。検索除外を確認済みのPreview URLを使用 | `develop` だけに絞れる場合に有効。初回公開では追加検証を省略 | taskごと |
+| production | 公開portfolio | `main` | static `dist/`、承認済みpublic content、analytics／runtime secret／管理画面／DBなし | 初回はローカル品質チェック後に承認済みPRをマージして公開。現在の `main` を配信し、以後はWorkers Buildsで `main` の更新を配信 | merge／release時にowner |
 
-現行Netlify URLはdevelopment／Preview中に変更しない。Cloudflare production候補のsmoke、rollback rehearsal、canonical確認が完了するまで既存Netlify deploymentを現行公開版として保持する。release taskでpublication URLを確定し、旧Netlify URLのredirect、archive／noindex、停止のいずれかと保持期間をservice設定のread-only確認後にowner承認する。Cloudflare cutover後の通常復旧はWorkers version rollbackを使い、Netlifyは明示的に保持されている期間だけstaleな緊急fallbackとして扱う。
+Cloudflare初回公開では `main` の成果物をWorkersのHTTPS URLで配信し、公開後にHTTP応答、canonical、共有画像を確認する。旧Netlify URLのリダイレクト、停止、保持期間は後続の判断とする。Cloudflareの正常版が複数揃った後の復旧にはWorkersのバージョンロールバックを使う。
 
 ### Release checklist
 
@@ -412,7 +412,7 @@ unit、interaction、E2E、automatic accessibility scan、Lighthouse等は常設
 
 Workers Buildsのbuild／test／deploy失敗時はactive productionを変更しない。公開後に問題が見つかった場合はCloudflare dashboardまたはWranglerから直前正常versionへrollbackし、smoke test後に通常の自動deployを再開する。Free build 3,000分／月を使い切った場合は新規releaseを停止して既存productionを維持し、local `npm ci`／`npm run build`後のdirect deploy、または同じ`dist/`を配信できるGitHub Pages等への移行を復旧経路とする。
 
-Cloudflareは100% deployとrollbackでも数秒の伝播中にHTMLとassetのversion skewが起こり得る。release前にproduction artifactとPreviewを確認し、通常deployとrollbackの両方向で旧asset参照による404 riskを評価する。全拠点への伝播完了を機械的に証明できない短時間のresidual riskはrelease evidenceへ明記する。
+Cloudflareは100% deployとrollbackでも、伝播中にHTMLとassetのversion skewが起こり得る。公開前に本番用成果物を確認し、Previewを使う場合はそこで配信も確認する。通常配信と復旧の両方向で旧HTMLが参照するアセットの404リスクを評価し、全拠点への伝播を確認できない短時間のリスクを公開記録へ残す。
 
 ### GitHub repository settings
 
@@ -449,7 +449,7 @@ Cloudflareは100% deployとrollbackでも数秒の伝播中にHTMLとassetのver
 | T-007 | P4 | 開発serverをlocal networkへ公開する | `docs/tasks/T-007-local-network-dev-server.md` | done | required |
 | T-008 | P4 | Works一覧をproduction実装する | `docs/tasks/T-008-works-page.md` | done | required |
 | T-009 | P5 | 公開前のsystem verificationとrelease準備 | `docs/tasks/T-009-release-preparation.md` | done | required |
-| T-010 | P5 | Cloudflareの初回接続と公開前リハーサル | `docs/tasks/T-010-cloudflare-preview-rehearsal.md` | in_progress | required |
+| T-010 | P5 | Cloudflareの初回公開 | `docs/tasks/T-010-cloudflare-preview-rehearsal.md` | done | required |
 
 ## 13. Decision log
 
@@ -475,7 +475,7 @@ Cloudflareは100% deployとrollbackでも数秒の伝播中にHTMLとassetのver
 | ADR-018 | toolchain | Node.js 26.13.1 LTSを`.node-version`で固定し、npm、`package-lock.json`、`npm ci`を使用する | fnmでlocal runtimeを再現でき、単一packageでは追加package managerなしにlockfileとclean install contractを持てるため | 2026-11-22 | approved |
 | ADR-019 | quality | static check、Vitest、Storybook interaction test、Playwright E2E、axe、Lighthouse CIをtest toolchainとして採用する | content／logic、isolated component、cross-browser journey、accessibility、performanceを責務別に保証するため。個人開発には過剰だったためADR-022で置換 | 2026-11-22 | superseded |
 | ADR-020 | delivery | Cloudflare Workers Static Assets＋Workers Buildsを初回releaseのhosting／build基盤に採用する | static request無料・無制限、Free build 3,000分／月、branch Preview、直近100 versionsへのrollbackを満たし、static `dist/`の移植性も保てるため | 2026-11-22 | approved |
-| ADR-021 | delivery | `main`以外はWorkers Previewを自動更新し、required check済みPRを`main`へmergeした後にproductionを自動deployする | branchでreview可能なartifactを確認し、mergeをproduction変更の明確なgateにしながら手動deploy忘れを防ぐため | 2026-11-22 | approved |
+| ADR-021 | delivery | `main`を本番ブランチとし、初回はローカル品質チェック後にPRをマージして配信する。Previewは`develop`のみに絞れる場合に有効にする | 2026-12-14のオーナー指示で初回公開前の追加Preview検証と復旧リハーサルを省略し、継続運用の本番ブランチを明確にする | 2026-12-14 | approved |
 | ADR-022 | quality | 常設gateをPrettier、ESLint、`astro check`、`astro build`へ限定し、unit、interaction、E2E、axe、Lighthouse等は必要性が具体化した場合だけ追加する | 個人開発の保守負荷に対してtest／計測環境が過剰であり、コーディング後の機械検証を軽量かつ継続可能にするため | 2026-12-06 | approved |
 
 ## 14. Open questions and risks
@@ -486,7 +486,7 @@ Cloudflareは100% deployとrollbackでも数秒の伝播中にHTMLとassetのver
 | R-002 | risk | 見た目や技術の探索が目的・contentより先行する | Codex／owner | 採用技術を`FR-*`／`QR-*`へtraceし、experience designを別taskで承認する |
 | R-003 | risk | visual要件なしでframework／hostingを先に固定し、体験を技術都合へ合わせる | Codex／owner | T-004を先行し、承認済みroute、motion、interactionからT-003の評価軸を更新する |
 | R-004 | risk | 将来の管理画面構想を初回releaseへ持ち込み、公開portfolioの完成が遅れる | Codex／owner | 管理画面、DB、session、monorepoを別taskに隔離し、初回releaseのacceptance criterionに含めない |
-| R-005 | open decision | 現行Netlify URLからCloudflareへのpublication URL、canonical、redirect／archive、保持期間が未決定 | Codex／owner | release taskでNetlify service設定をread-only確認し、Cloudflare production smoke／rollback後、外部変更前にcutover planをowner承認する |
+| R-005 | open decision | 本番URLとcanonicalはCloudflareに設定済み。旧Netlifyプロジェクトの閉鎖・削除をオーナーが予定している | owner | オーナー操作後に旧URLの状態を確認する |
 
 ## 15. Task evidence and handoff
 

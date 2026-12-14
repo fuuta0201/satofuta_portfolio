@@ -1,0 +1,34 @@
+---
+import { getCollection } from "astro:content";
+import { assertProfileCollection } from "@/content/validate";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+const profileEntries = await getCollection("site");
+assertProfileCollection(profileEntries);
+
+const [profileEntry] = profileEntries;
+if (!profileEntry) {
+  throw new Error("profileは必須です。");
+}
+
+const profile = profileEntry.data;
+---
+
+<BaseLayout
+  title={`404 — ${profile.name}`}
+  description="ページが見つかりませんでした。"
+  siteName={profile.name}
+  socialLinks={profile.socialLinks.filter((link) => link.isPublic)}
+  noindex
+>
+  <section class="not-found" aria-labelledby="not-found-title">
+    <p class="eyebrow">404 / Not found</p>
+    <h1 id="not-found-title">
+      PAGE
+      <br />
+      NOT FOUND<span>.</span>
+    </h1>
+    <p>指定されたページは見つかりませんでした。</p>
+    <a href="/">トップへ戻る</a>
+  </section>
+</BaseLayout>

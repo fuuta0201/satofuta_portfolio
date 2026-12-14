@@ -1,16 +1,15 @@
-import { defineConfig } from 'astro/config';
-import netlify from '@astrojs/netlify';
+import { URL } from "node:url";
+import { defineConfig } from "astro/config";
 
-// https://astro.build/config
+const siteUrl = process.env.SITE_URL;
+const site = siteUrl ? URL.parse(siteUrl) : undefined;
+const originPattern = /^https?:\/\/[^/?#\\\s@]+\/?$/i;
+
+if (siteUrl && (!site || !originPattern.test(siteUrl))) {
+  throw new Error("SITE_URLにはHTTPまたはHTTPSのオリジンを指定してください。");
+}
+
 export default defineConfig({
-  vite: {
-    css: {
-      preprocessorOptions: {
-        scss: {
-          additionalData: `@import "src/sass/_global.scss";`
-        }
-      }
-    }
-  },
-  adapter: netlify()
+  output: "static",
+  ...(site ? { site: site.origin } : {}),
 });

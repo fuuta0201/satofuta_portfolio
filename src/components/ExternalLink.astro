@@ -1,0 +1,30 @@
+---
+import SocialIcon from "./SocialIcon.astro";
+
+interface Props {
+  href: string;
+  label: string;
+  accessibleLabel: string;
+  service?: string;
+  iconOnly?: boolean;
+}
+
+const { href, label, accessibleLabel, service, iconOnly = false } = Astro.props;
+const fullAccessibleLabel = `${label} — ${accessibleLabel}`;
+---
+
+<a
+  href={href}
+  target="_blank"
+  rel="noreferrer"
+  aria-label={fullAccessibleLabel}
+  class:list={{ "social-link": iconOnly }}
+>
+  {iconOnly && service ? <SocialIcon {service} /> : label}
+  {iconOnly && (
+    <span class="social-link__external" aria-hidden="true">
+      ↗
+    </span>
+  )}
+  {!iconOnly && <span aria-hidden="true"> ↗</span>}
+</a>

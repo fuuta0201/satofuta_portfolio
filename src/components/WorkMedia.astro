@@ -1,0 +1,96 @@
+---
+type ImageSource = { src: string; width: number; height: number };
+type Media =
+  | {
+      kind: "image";
+      purpose: "work-preview";
+      decorative: false;
+      alt: string;
+      desktop: ImageSource;
+      mobile: ImageSource;
+    }
+  | {
+      kind: "diagram" | "terminal";
+      purpose: "work-explanation";
+      decorative: false;
+      label: string;
+      aspectRatio: string;
+    };
+
+interface Props {
+  media: Media;
+}
+
+const { media } = Astro.props;
+---
+
+{media.kind === "image" ? (
+  <picture
+    class="work-media work-media--image"
+    style={`--media-ratio-desktop: ${media.desktop.width} / ${media.desktop.height}; --media-ratio-mobile: ${media.mobile.width} / ${media.mobile.height}`}
+  >
+    <source
+      media="(max-width: 47.5rem)"
+      srcset={media.mobile.src}
+      width={media.mobile.width}
+      height={media.mobile.height}
+    />
+    <img
+      src={media.desktop.src}
+      width={media.desktop.width}
+      height={media.desktop.height}
+      alt={media.alt}
+      loading="lazy"
+      decoding="async"
+    />
+  </picture>
+) : (
+  <figure
+    class:list={["work-media", `work-media--${media.kind}`]}
+    style={`--media-ratio: ${media.aspectRatio}`}
+  >
+    <figcaption class="visually-hidden">{media.label}</figcaption>
+    {media.kind === "diagram" ? (
+      <div class="work-media__diagram">
+        <p>APPLICATION DEVELOPMENT / CONTROL FLOW</p>
+        <ol>
+          <li>
+            <span>01</span>
+            <strong>SPEC</strong>
+            <small>Source</small>
+          </li>
+          <li>
+            <span>02</span>
+            <strong>PLAN</strong>
+            <small>Scope</small>
+          </li>
+          <li>
+            <span>03</span>
+            <strong>BUILD</strong>
+            <small>Change</small>
+          </li>
+          <li>
+            <span>04</span>
+            <strong>VERIFY</strong>
+            <small>Evidence</small>
+          </li>
+          <li>
+            <span>05</span>
+            <strong>REVIEW</strong>
+            <small>Gate</small>
+          </li>
+        </ol>
+      </div>
+    ) : (
+      <div class="work-media__terminal">
+        <div class="work-media__terminal-bar">
+          <span></span>
+          <span></span>
+          <span></span>
+          <p>.env → .env.sample</p>
+        </div>
+        <pre><code><i>$</i> envsample generate{"\n"}<b>→</b> read .env{"\n"}<b>→</b> write .env.sample{"\n"}<strong>✓ generated</strong></code></pre>
+      </div>
+    )}
+  </figure>
+)}

@@ -1,0 +1,81 @@
+---
+import type { Work } from "@/content/schema";
+import ExternalLink from "./ExternalLink.astro";
+import WorkMedia from "./WorkMedia.astro";
+
+interface Props {
+  work: Work;
+}
+
+const { work } = Astro.props;
+const publicLinks = work.links.filter((link) => link.isPublic);
+---
+
+<section
+  class="featured section section--dark"
+  id="featured"
+  aria-labelledby="featured-title"
+>
+  <header class="featured__header">
+    <p class="section-index">
+      <span>02</span>
+      <span>Featured work</span>
+    </p>
+    <p class="featured__counter">01 / 04</p>
+  </header>
+  <div class="featured__layout">
+    <div class="featured__copy">
+      <p class="eyebrow">{work.type}</p>
+      <h2 id="featured-title">
+        {work.displayTitle ? (
+          <>
+            {work.displayTitle[0]}
+            <br />
+            {work.displayTitle[1]}
+          </>
+        ) : (
+          work.title
+        )}
+      </h2>
+      <p class="featured__summary">{work.summary}</p>
+      <dl class="featured__metadata">
+        <div>
+          <dt>Role</dt>
+          <dd>{work.role.join(" / ")}</dd>
+        </div>
+        {work.year && (
+          <div>
+            <dt>Year</dt>
+            <dd>{work.year}</dd>
+          </div>
+        )}
+      </dl>
+      <div class="link-row">
+        {publicLinks.map((link) => (
+          <ExternalLink {...link} />
+        ))}
+        <a href="/works">
+          All works <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+    <div class="featured__visual">
+      <div class="featured__chrome" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+        <p>freestyle-yanagiya.jp</p>
+      </div>
+      <WorkMedia media={work.media} />
+    </div>
+  </div>
+  <div class="featured__ticker" aria-hidden="true">
+    {work.technologies.map((technology) => (
+      <>
+        <span>{technology}</span>
+        <i></i>
+      </>
+    ))}
+    <span>Responsive</span>
+  </div>
+</section>

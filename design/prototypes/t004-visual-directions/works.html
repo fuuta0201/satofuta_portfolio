@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Works — T-004 Prototype</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./prototype.js" defer></script>
+  </head>
+  <body class="works-page" data-variant="c">
+    <a class="skip-link" href="#main">本文へ移動</a>
+
+    <header class="site-header is-compact">
+      <a class="wordmark" href="./index.html" aria-label="Futa Sato トップへ">FS</a>
+      <nav aria-label="主要ナビゲーション">
+        <a href="./index.html#about">About</a>
+        <a href="#main" aria-current="page">Works</a>
+        <a href="https://github.com/fuuta0201" target="_blank" rel="noreferrer" aria-label="GitHub（新しいタブで開く）">GitHub ↗</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <header class="works-intro">
+        <p class="eyebrow"><span>SELECTED WORKS</span><span>01—04</span></p>
+        <h1>WORKS<span>.</span></h1>
+        <p>制作物と、その背景にある判断。画面、構造、道具のそれぞれから辿れます。</p>
+      </header>
+
+      <div class="works-list">
+        <article class="work-entry work-entry--dark" id="freestyle">
+          <div class="work-entry__meta">
+            <p class="work-entry__number">01 / 04</p>
+            <p>Corporate website · 2026</p>
+          </div>
+          <div class="work-entry__heading">
+            <h2>Freestyle<br />栁屋商会</h2>
+            <p>企画・情報設計・デザイン・実装・検証までを一貫して再構築。</p>
+            <p class="work-entry__role">Design / Frontend / Development harness</p>
+            <ul class="work-entry__tech" aria-label="使用技術"><li>Next.js</li><li>Tailwind CSS</li><li>Development harness</li></ul>
+            <p class="work-entry__links"><a href="https://freestyle-yanagiya.jp/" target="_blank" rel="noreferrer" aria-label="FREESTYLE 栁屋商会の公開サイト（新しいタブで開く）">Live site ↗</a></p>
+          </div>
+          <a class="work-entry__visual work-entry__visual--image" href="https://freestyle-yanagiya.jp/" target="_blank" rel="noreferrer" aria-label="FREESTYLE 栁屋商会の公開サイト（新しいタブで開く）">
+            <picture>
+              <source media="(max-width: 760px)" srcset="./assets/freestyle-mobile.png" />
+              <img src="./assets/freestyle-desktop.png" alt="FREESTYLE 栁屋商会のトップページ" />
+            </picture>
+          </a>
+        </article>
+
+        <article class="work-entry" id="harness">
+          <div class="work-entry__meta">
+            <p class="work-entry__number">02 / 04</p>
+            <p>Development tool · 2026</p>
+          </div>
+          <div class="work-entry__heading">
+            <h2>App Design<br />Harness</h2>
+            <p>Webアプリケーション開発を、仕様・承認・検証・独立レビューで進める開発ハーネス。</p>
+            <p class="work-entry__role">Product design / Workflow / Tooling</p>
+            <ul class="work-entry__tech" aria-label="使用技術"><li>Markdown</li><li>Python</li><li>Codex Skills</li></ul>
+            <p class="work-entry__links"><a href="https://github.com/fuuta0201/app-design-harness-template" target="_blank" rel="noreferrer" aria-label="app-design-harness-templateのGitHub repository（新しいタブで開く）">GitHub ↗</a></p>
+          </div>
+          <a class="work-entry__visual diagram" href="https://github.com/fuuta0201/app-design-harness-template" target="_blank" rel="noreferrer" aria-label="app-design-harness-templateのGitHub repository（新しいタブで開く）">
+            <div class="diagram__source"><span>PROJECT.md</span><small>SOURCE OF TRUTH</small></div>
+            <i aria-hidden="true"></i>
+            <div class="diagram__steps">
+              <span><b>01</b>SPEC</span>
+              <span><b>02</b>PLAN</span>
+              <span class="is-active"><b>03</b>BUILD</span>
+              <span><b>04</b>VERIFY</span>
+              <span><b>05</b>REVIEW</span>
+            </div>
+            <p>Approved scope → reproducible evidence</p>
+          </a>
+        </article>
+
+        <article class="work-entry" id="envsample">
+          <div class="work-entry__meta">
+            <p class="work-entry__number">03 / 04</p>
+            <p>CLI tool</p>
+          </div>
+          <div class="work-entry__heading">
+            <h2>envsample</h2>
+            <p>ローカルの`.env`から、repositoryへ共有できる`.env.sample`を生成するtool。</p>
+            <p class="work-entry__role">CLI / Platform-independent tooling</p>
+            <ul class="work-entry__tech" aria-label="使用技術"><li>TypeScript</li><li>Node.js</li><li>ESLint</li></ul>
+            <p class="work-entry__links"><a href="https://github.com/fuuta0201/envsample" target="_blank" rel="noreferrer" aria-label="envsampleのGitHub repository（新しいタブで開く）">GitHub ↗</a></p>
+          </div>
+          <a class="work-entry__visual terminal" href="https://github.com/fuuta0201/envsample" target="_blank" rel="noreferrer" aria-label="envsampleのGitHub repository（新しいタブで開く）">
+            <div class="terminal__bar"><i></i><i></i><i></i><span>envsample — zsh</span></div>
+            <pre><code><em>$</em> envsample generate
+
+  source    <strong>.env</strong>
+  output    <strong>.env.sample</strong>
+
+  DATABASE_URL=<mark>***</mark>
+  API_TOKEN=<mark>***</mark>
+
+<span>✓ 2 variables converted</span></code></pre>
+          </a>
+        </article>
+
+        <article class="work-entry work-entry--dark" id="my-ramen">
+          <div class="work-entry__meta">
+            <p class="work-entry__number">04 / 04</p>
+            <p>Web application</p>
+          </div>
+          <div class="work-entry__heading">
+            <h2>my-ramen</h2>
+            <p>プロンプトエンジニアリングを用いて開発した、気分とジャンルからラーメン店を探すアプリケーション。</p>
+            <p class="work-entry__role">Prompt engineering / Frontend</p>
+            <ul class="work-entry__tech" aria-label="使用技術"><li>Next.js</li><li>React</li><li>TypeScript</li><li>Storybook</li></ul>
+            <p class="work-entry__links"><a href="https://fuuta0201.github.io/my-ramen/" target="_blank" rel="noreferrer" aria-label="my-ramenの公開アプリケーション（新しいタブで開く）">Live app ↗</a><a href="https://github.com/fuuta0201/my-ramen" target="_blank" rel="noreferrer" aria-label="my-ramenのGitHub repository（新しいタブで開く）">GitHub ↗</a></p>
+          </div>
+          <a class="work-entry__visual work-entry__visual--image work-entry__visual--ramen" href="https://fuuta0201.github.io/my-ramen/" target="_blank" rel="noreferrer" aria-label="my-ramenの公開アプリケーション（新しいタブで開く）">
+            <img src="./assets/my-ramen-desktop.png" alt="ジャンルからラーメン店を探せるmy-ramenのトップ画面" />
+          </a>
+        </article>
+      </div>
+    </main>
+  </body>
+</html>

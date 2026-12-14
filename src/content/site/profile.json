@@ -1,0 +1,25 @@
+{
+  "id": "profile",
+  "name": "Futa Sato",
+  "displayName": ["FUTA", "SATO"],
+  "role": "Web Frontend Engineer",
+  "heroStatement": ["Design with intent.", "Build with evidence."],
+  "headline": ["Webを、", "考えて、つくる。"],
+  "introduction": "フロントエンドエンジニア。現在は業務・個人ともにWebアプリケーションやWebサイトを開発しています。",
+  "background": "高専では電子制御を専攻し、深層学習を研究しました。現在は業務でWebアプリケーションやWebサイトを、個人ではWebアプリケーションを開発しています。",
+  "interests": [
+    "Web technologies",
+    "Full-stack frameworks",
+    "Platform-independent tools",
+    "AI development"
+  ],
+  "socialLinks": [
+    {
+      "service": "github",
+      "label": "GitHub",
+      "href": "https://github.com/fuuta0201",
+      "accessibleLabel": "Futa SatoのGitHubプロフィール（新しいタブで開く）",
+      "isPublic": true
+    }
+  ]
+}

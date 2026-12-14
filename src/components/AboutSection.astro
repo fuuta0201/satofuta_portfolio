@@ -1,0 +1,37 @@
+---
+interface Props {
+  headline: [string, string];
+  introduction: string;
+  background: string;
+  interests: string[];
+}
+
+const { headline, introduction, background, interests } = Astro.props;
+---
+
+<section class="about section" id="about" aria-labelledby="about-title">
+  <p class="section-index">
+    <span>01</span>
+    <span>About</span>
+  </p>
+  <div class="about__content">
+    <h2 id="about-title">
+      <span>{headline[0]}</span>
+      <span>{headline[1]}</span>
+    </h2>
+    <div class="about__copy">
+      <p class="lead">{introduction}</p>
+      <div class="about__details">
+        <p class="about__background">{background}</p>
+        <ul class="metadata" aria-label="関心領域">
+          {interests.map((interest, index) => (
+            <li>
+              <span>{String(index + 1).padStart(2, "0")}</span>
+              {interest}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

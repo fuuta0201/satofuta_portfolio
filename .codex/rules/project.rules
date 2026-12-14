@@ -1,0 +1,38 @@
+# 承認済みplan内の実装、dependency導入、検証、独立reviewは継続するが、commitはowner approval後にだけ実行する。
+# global option、absolute path、wrapperによる回避を減らすため、Gitとpackage managerはCLI全体をreview対象にする。
+# Codex preflightのhost executable resolutionにより、Homebrewやfnmの可変absolute pathもbasename ruleへ正規化する。
+prefix_rule(
+    pattern = [["git", "/usr/bin/git"]],
+    decision = "prompt",
+    justification = "Git操作はauto reviewでplan scopeとremote／履歴／worktreeへの影響を判定する",
+)
+
+prefix_rule(
+    pattern = ["gh"],
+    decision = "prompt",
+    justification = "GitHub CLIはIssue・PR・release等の外部状態を変更できるためreviewする",
+)
+
+prefix_rule(
+    pattern = ["rm"],
+    decision = "prompt",
+    justification = "削除対象と復旧方法を実行前にreviewする。通常の編集削除にはapply_patchを使う",
+)
+
+prefix_rule(
+    pattern = [["npm", "npx", "pnpm", "pnpx", "yarn", "bun", "bunx"]],
+    decision = "prompt",
+    justification = "package操作はauto reviewでplan scope、install script、network、publishへの影響を判定する",
+)
+
+prefix_rule(
+    pattern = [["bash", "sh", "zsh", "/bin/bash", "/bin/sh", "/bin/zsh"]],
+    decision = "prompt",
+    justification = "shell wrapperは内部commandを隠せるため、解析不能な呼び出しをreviewする",
+)
+
+prefix_rule(
+    pattern = [["env", "/usr/bin/env", "command", "sudo"]],
+    decision = "prompt",
+    justification = "実行wrapperは下位commandを隠せるため、すべての呼び出しをreviewする",
+)

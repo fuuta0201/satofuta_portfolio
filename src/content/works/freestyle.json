@@ -1,0 +1,36 @@
+{
+  "id": "freestyle",
+  "order": 1,
+  "title": "Freestyle 栁屋商会",
+  "displayTitle": ["Freestyle", "栁屋商会"],
+  "type": "Corporate website / Full renewal",
+  "year": 2026,
+  "summary": "企画・情報設計・デザイン・実装・検証までを、開発ハーネスとともに再構築したWebサイト。",
+  "role": ["Design", "Frontend", "Development harness"],
+  "technologies": ["Next.js", "Tailwind CSS", "Development harness"],
+  "links": [
+    {
+      "service": "live-site",
+      "label": "Live site",
+      "href": "https://freestyle-yanagiya.jp/",
+      "accessibleLabel": "FREESTYLE 栁屋商会の公開サイト（新しいタブで開く）",
+      "isPublic": true
+    }
+  ],
+  "media": {
+    "kind": "image",
+    "purpose": "work-preview",
+    "decorative": false,
+    "alt": "FREESTYLE 栁屋商会トップページの表示",
+    "desktop": {
+      "src": "/images/works/freestyle-desktop.webp",
+      "width": 2400,
+      "height": 1500
+    },
+    "mobile": {
+      "src": "/images/works/freestyle-mobile.webp",
+      "width": 700,
+      "height": 1428
+    }
+  }
+}

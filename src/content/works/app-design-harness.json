@@ -1,0 +1,26 @@
+{
+  "id": "app-design-harness",
+  "order": 2,
+  "title": "App Design Harness",
+  "type": "Development tool",
+  "year": 2026,
+  "summary": "Webアプリケーション開発を、仕様・承認・検証・独立レビューで進める開発ハーネス。",
+  "role": ["Product design", "Workflow", "Tooling"],
+  "technologies": ["Markdown", "Python", "Codex Skills"],
+  "links": [
+    {
+      "service": "github",
+      "label": "GitHub",
+      "href": "https://github.com/fuuta0201/app-design-harness-template",
+      "accessibleLabel": "app-design-harness-templateのGitHub repository（新しいタブで開く）",
+      "isPublic": true
+    }
+  ],
+  "media": {
+    "kind": "diagram",
+    "purpose": "work-explanation",
+    "decorative": false,
+    "label": "仕様から検証までを接続する開発フロー",
+    "aspectRatio": "8 / 5"
+  }
+}

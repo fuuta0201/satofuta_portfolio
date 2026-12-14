@@ -1,0 +1,9 @@
+.astro/
+dist/
+node_modules/
+storybook-static/
+coverage/
+design/
+docs/
+playwright-report/
+test-results/

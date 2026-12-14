@@ -1,0 +1,94 @@
+---
+import ExternalLink from "./ExternalLink.astro";
+
+interface SocialLink {
+  href: string;
+  label: string;
+  accessibleLabel: string;
+  service: string;
+}
+
+interface Props {
+  currentPath: string;
+  socialLinks: SocialLink[];
+}
+
+const { currentPath, socialLinks } = Astro.props;
+---
+
+<header class="site-header" data-site-header>
+  <a
+    class="wordmark"
+    href="/#top"
+    aria-label="FS — Futa Sato トップへ"
+    aria-current={currentPath === "/" ? "location" : undefined}
+    data-nav-target="top"
+  >
+    FS
+  </a>
+  <nav aria-label="主要ナビゲーション">
+    <a href="/#about" data-nav-target="about">
+      About
+    </a>
+    <a
+      href="/works"
+      aria-current={currentPath === "/works" ? "page" : undefined}
+      data-nav-target="works"
+    >
+      Works
+    </a>
+    {socialLinks.map((link) => (
+      <ExternalLink {...link} iconOnly />
+    ))}
+  </nav>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>("[data-site-header]");
+  const hero = document.querySelector<HTMLElement>("[data-hero]");
+
+  if (header && hero && "IntersectionObserver" in window) {
+    document.documentElement.classList.add("has-js");
+
+    const sections = ["top", "about", "featured"]
+      .map((id) => document.getElementById(id))
+      .filter((section): section is HTMLElement => Boolean(section));
+    const navigationLinks = Array.from(
+      header.querySelectorAll<HTMLAnchorElement>("[data-nav-target]"),
+    );
+
+    const updateNavigation = () => {
+      const heroBounds = hero.getBoundingClientRect();
+      const visibleHero = Math.max(
+        0,
+        Math.min(heroBounds.bottom, window.innerHeight) -
+          Math.max(heroBounds.top, 0),
+      );
+      const heroRatio = visibleHero / Math.max(heroBounds.height, 1);
+      const marker = window.innerHeight * 0.4;
+      const currentSection =
+        sections.find((section) => {
+          const bounds = section.getBoundingClientRect();
+          return bounds.top <= marker && bounds.bottom > marker;
+        }) ?? sections[0];
+      const currentTarget =
+        currentSection?.id === "featured" ? "works" : currentSection?.id;
+
+      header.classList.toggle("is-compact", heroRatio < 0.85);
+      navigationLinks.forEach((link) => {
+        if (link.dataset.navTarget === currentTarget) {
+          link.setAttribute("aria-current", "location");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+    };
+
+    const observer = new IntersectionObserver(updateNavigation, {
+      threshold: [0, 0.15, 0.85, 1],
+    });
+
+    sections.forEach((section) => observer.observe(section));
+    updateNavigation();
+  }
+</script>

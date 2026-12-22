@@ -1,6 +1,6 @@
 # Futa Sato Portfolio Renewal — Project Control Document
 
-最終更新: 2026-12-14
+最終更新: 2026-12-22
 
 この文書は背景、仕様、設計、phase、意思決定、未解決事項、現在地、task索引の正本です。taskごとの計画と証拠は `docs/tasks/` が所有します。未確認情報は仮説、未決定、要確認として管理します。
 
@@ -11,7 +11,7 @@
 | プロジェクト名 | Futa Sato Portfolio Renewal |
 | 種別 | website |
 | 現在フェーズ | `P5` system verification／release |
-| 実行中タスク | なし |
+| 実行中タスク | `T-011`（in_progress） |
 | 次のreadyタスク | なし |
 | blocker | なし |
 | 最終検証 | 2026-12-14: Cloudflareの本番配信と、`main` の自動ビルド有効・Preview自動ビルド無効・キャッシュ無効の保存を確認 |
@@ -266,7 +266,7 @@ K-001、K-002、K-005は、実装に関与していないWeb engineer 3名を対
 
 ### 7.3 Decision state
 
-初回releaseのapplication modelは、全pageをbuild時に生成するstatic-firstとする。server runtime、API、DB、認証は持たせず、将来の管理画面は別段階で再評価する。application frameworkはAstroを採用し、static prerenderを基礎にHero等の必要箇所だけをAstro component内のprocessed client scriptで局所強化する。React／Vue等のclient UI frameworkと`client:*` hydrationは導入しない。公開contentはJSONへ統一し、Astro Content Collectionsのschemaでbuild時に検証する。stylingはnative CSS、motionはCSS／Web Animations APIをbaselineとする。runtimeは`.node-version`で固定したNode.js 26.13.1 LTS、package managerはnpmとする。常設quality gateはPrettier、ESLint、`astro check`、`astro build`だけとし、追加test／計測は具体的な必要性が生じた場合に導入する。hostingはCloudflare Workers Static Assets＋Workers Buildsとし、static `dist/`を配信する。
+初回releaseのapplication modelは、全pageをbuild時に生成するstatic-firstとする。server runtime、API、DB、認証は持たせず、将来の管理画面は別段階で再評価する。application frameworkはAstroを採用し、static prerenderを基礎にHero等の必要箇所だけをAstro component内のprocessed client scriptで局所強化する。React／Vue等のclient UI frameworkと`client:*` hydrationは導入しない。公開contentはJSONへ統一し、Astro Content Collectionsのschemaでbuild時に検証する。stylingはnative CSS、motionはCSS／Web Animations APIをbaselineとする。runtimeは`.node-version`で固定したNode.js 26.15.1 LTS、package managerはnpmとする。常設quality gateはPrettier、ESLint、`astro check`、`astro build`だけとし、追加test／計測は具体的な必要性が生じた場合に導入する。hostingはCloudflare Workers Static Assets＋Workers Buildsとし、static `dist/`を配信する。
 
 ## 8. Architecture and contracts
 
@@ -450,6 +450,7 @@ Cloudflareは100% deployとrollbackでも、伝播中にHTMLとassetのversion s
 | T-008 | P4 | Works一覧をproduction実装する | `docs/tasks/T-008-works-page.md` | done | required |
 | T-009 | P5 | 公開前のsystem verificationとrelease準備 | `docs/tasks/T-009-release-preparation.md` | done | required |
 | T-010 | P5 | Cloudflareの初回公開 | `docs/tasks/T-010-cloudflare-preview-rehearsal.md` | done | required |
+| T-011 | P5 | Node.js 26.15.1へのセキュリティ更新と本番配信 | `docs/tasks/T-011-node-security-upgrade.md` | in_progress | required |
 
 ## 13. Decision log
 
@@ -472,7 +473,7 @@ Cloudflareは100% deployとrollbackでも、伝播中にHTMLとassetのversion s
 | ADR-015 | frontend | stylingはnative CSS、motionはCSS／Web Animations APIをbaselineとし、Motionは不足が立証された場合だけ追加する | 承認済みvisualとHero interactionを標準Web機能で表現でき、client dependencyとJavaScript budgetを抑えながら実装自体を作品として示せるため | 2026-11-21 | approved |
 | ADR-016 | quality | StorybookとStorybook interaction testを採用し、Playwright E2Eと責務を分ける | 制作物であるUI componentをisolated stateで確認・共有し、component interactionとpage全体のcross-browser journeyを異なるtest layerで保証するため。ADR-022で置換 | 2026-11-22 | superseded |
 | ADR-017 | frontend | 初回releaseはReact／Vue等を導入せず、Astro componentと標準client scriptでUIを実装する | 承認済みinteractionは局所的でUI frameworkのstate modelを必要とせず、client JavaScriptと抽象を最小化できるため | 2026-11-22 | approved |
-| ADR-018 | toolchain | Node.js 26.13.1 LTSを`.node-version`で固定し、npm、`package-lock.json`、`npm ci`を使用する | fnmでlocal runtimeを再現でき、単一packageでは追加package managerなしにlockfileとclean install contractを持てるため | 2026-11-22 | approved |
+| ADR-018 | toolchain | Node.js LTSのバージョンを`.node-version`で固定し、npm、`package-lock.json`、`npm ci`を使用する | fnmでlocal runtimeを再現でき、単一packageでは追加package managerなしにlockfileとclean install contractを持てるため | 2026-11-22 | approved |
 | ADR-019 | quality | static check、Vitest、Storybook interaction test、Playwright E2E、axe、Lighthouse CIをtest toolchainとして採用する | content／logic、isolated component、cross-browser journey、accessibility、performanceを責務別に保証するため。個人開発には過剰だったためADR-022で置換 | 2026-11-22 | superseded |
 | ADR-020 | delivery | Cloudflare Workers Static Assets＋Workers Buildsを初回releaseのhosting／build基盤に採用する | static request無料・無制限、Free build 3,000分／月、branch Preview、直近100 versionsへのrollbackを満たし、static `dist/`の移植性も保てるため | 2026-11-22 | approved |
 | ADR-021 | delivery | `main`を本番ブランチとし、初回はローカル品質チェック後にPRをマージして配信する。Previewは`develop`のみに絞れる場合に有効にする | 2026-12-14のオーナー指示で初回公開前の追加Preview検証と復旧リハーサルを省略し、継続運用の本番ブランチを明確にする | 2026-12-14 | approved |

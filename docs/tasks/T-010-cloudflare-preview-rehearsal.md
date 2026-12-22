@@ -10,7 +10,7 @@
 | Owner review | required — 各コミット候補、GitHubとCloudflareの設定、公開前の品質と復旧手順を確認する |
 | Plan approval | approved |
 | Review base | `828be46` |
-| Review head | self |
+| Review head | `eca8668` |
 
 ## 目的
 
@@ -107,7 +107,7 @@
 ## Independent review
 
 - Reviewer context: fresh / no implementation conversation
-- Review range: `828be46..self` + remaining uncommitted diff
+- Review range: `828be46..eca8668` + remaining uncommitted diff
 - Verdict: pass
 - Findings: READMEとプロジェクト台帳のPreview手順を保存済みの運用に合わせた。
 - Re-review: 2026-12-14。第2チェックポイントの対象は `8d61e81` と当時の未コミット差分、タスク全体は `828be46..8d61e81` と当時の未コミット差分。両方で残存指摘なし。GitHubのマージと本番成果物のツリー、本番とPreviewの応答・メタデータ・アセット7件、書式、差分、ハーネスを再確認。設定後の自動ビルドと旧Netlify閉鎖は未確認。
@@ -124,7 +124,7 @@
 | checkpoint | candidate base | independent review | owner result | commit |
 | --- | --- | --- | --- | --- |
 | `chore: Cloudflare Previewのビルド設定を整備` | `828be46` | pass | approved | `8d61e81` |
-| `docs: Cloudflare初回公開の結果を記録` | `8d61e81` | pass | approved | self |
+| `docs: Cloudflare初回公開の結果を記録` | `8d61e81` | pass | approved | `eca8668` |
 
 ## Decisions and discoveries
 

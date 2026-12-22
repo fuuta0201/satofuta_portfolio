@@ -12,12 +12,13 @@
 - native CSS
 - Cloudflare Workers Static Assets向け`dist/`
 
-runtimeはNode.js 26.13.1 LTS、package managerはnpmに固定しています。
+runtimeはNode.js 26.15.1 LTS、package managerはnpm 11.20.0に固定しています。
 
 ## Setup
 
 ```bash
 fnm use --install-if-missing
+npm install --global npm@11.20.0
 npm ci
 ```
 

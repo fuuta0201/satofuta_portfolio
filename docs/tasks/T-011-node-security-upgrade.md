@@ -10,7 +10,7 @@
 | Owner review | required — 各コミット候補と本番配信の対象・影響・復旧手順を確認する |
 | Plan approval | approved |
 | Review base | `a6368526a108cd83047bec108bd35d7a4e159986` |
-| Review head | self |
+| Review head | `ba2026446181e147c796500dd89227f0c5a15ab4` |
 
 ## 目的
 
@@ -85,12 +85,12 @@
 | `python3 scripts/check_harness.py --mode project`、`git diff --check HEAD` | pass | 2026-12-22。計画時はT-010の `self` 参照が現在のHEADとの不一致を起こした。確定済みの `eca8668` を記録した後に両チェックが成功。 |
 | GitHubのPRとWorkers Builds | pass | 2026-12-22 22:20 JSTに [PR #18](https://github.com/fuuta0201/satofuta_portfolio/pull/18) を `main` へマージ。`1b58586bce61de4f8078bc5cb17ea5daec30afeb` のツリーはレビュー済みの `7f56645` と一致し、`.node-version` は `26.15.1`。22:21:53 JSTに [Workers Builds](https://github.com/fuuta0201/satofuta_portfolio/runs/157680947759) が成功。ビルドID `08c874d2-7d71-4da9-8782-5e4ac0d104d3`、Workerバージョン `49204eb3-275d-4991-b4da-9f386704605e`。直前の正常ビルドが報告したバージョンは `26cb2875-7a08-4c90-8cd1-b8eda540c671`。 |
 | 本番スモークテスト | pass | ビルド成功後にトップと `/works/` の200、`/works` の307、未知のパスのカスタム404を確認。正規URL、OGP、404の検索除外を確認し、HTML3ページと参照アセット7件がローカル成果物と一致した。 |
-| Cloudflareビルドログ | pass | オーナーが共有した [対象ビルドのログ](https://dash.cloudflare.com/a591125580495c167801db5f274f96f5/workers/services/view/satofuta-portfolio/production/builds/08c874d2-7d71-4da9-8782-5e4ac0d104d3) を確認。13:21:01 UTCにNode.js 26.15.1とnpm 11.20.0を検出し、Node.js 26.15.1を導入。`npm ci && npm run check`で書式・lint・Astro診断0件・静的3ページのビルドに成功。13:21:50 UTCに `npx wrangler deploy`（Wrangler 4.176.2）がバージョン `49204eb3-275d-4991-b4da-9f386704605e` を配信し、GitHubのチェック出力とも一致した。npm監査は低1件・中5件。デプロイメント一覧はCloudflare APIの認証切れで未確認。 |
+| Cloudflareビルドログ | pass | オーナー提供の対象ビルドのログを確認。13:21:01 UTCにNode.js 26.15.1とnpm 11.20.0を検出し、Node.js 26.15.1を導入。`npm ci && npm run check`で書式・lint・Astro診断0件・静的3ページのビルドに成功。13:21:50 UTCに `npx wrangler deploy`（Wrangler 4.176.2）がバージョン `49204eb3-275d-4991-b4da-9f386704605e` を配信し、GitHubのチェック出力とも一致した。npm監査は低1件・中5件。デプロイメント一覧はCloudflare APIの認証切れで未確認。 |
 
 ## Independent review
 
 - Reviewer context: fresh / no implementation conversation
-- Review range: `a6368526a108cd83047bec108bd35d7a4e159986..self` + remaining uncommitted diff
+- Review range: `a6368526a108cd83047bec108bd35d7a4e159986..ba2026446181e147c796500dd89227f0c5a15ab4` + remaining uncommitted diff
 - Verdict: pass_with_non_blocking_findings
 - Findings: 2026-12-22。第2チェックポイントとタスク全体で、PRのマージとツリー、ビルドログ、GitHubチェック、本番応答と成果物を照合し、公開結果に阻害指摘なし。技術選定表の時点と配信記録に使うCloudflareの識別子の説明に軽微な指摘があった。
 - Re-review: 技術選定表に選定時点を明記し、READMEの公開手順に沿って公開版のWorkerバージョンIDを記録した理由を追記。文書の明確化後にハーネスと両レビュー範囲の差分検証を再実行した。
@@ -103,13 +103,14 @@
 - 2026-12-22にオーナーが第1チェックポイントの差分・検証・独立レビューの提示後、ローカルブランチ `fix/node-26.15.1` の作成とコミットを承認した。
 - 2026-12-22にオーナーが、変更ブランチのpush、PR作成、作成直後の `main` へのマージと本番配信を承認した。
 - 2026-12-22にオーナーが、実行環境・配信版の記録とレビュー結果の提示後、第2チェックポイントの2ファイルのローカルコミットを承認した。
+- 2026-12-22にオーナーが、完了記録を共有するための参照修正コミット、変更ブランチのpush、共有PRの作成と `main` へのマージ、自動ビルドの確認を承認した。
 
 ### Commit review log
 
 | checkpoint | candidate base | independent review | owner result | commit |
 | --- | --- | --- | --- | --- |
 | `fix: Node.jsを26.15.1 LTSに更新` | `a6368526a108cd83047bec108bd35d7a4e159986` | pass | approved | `7f56645149d81c405e5de28afd60e5be7cd94617` |
-| `docs: Node.js更新の本番配信結果を記録` | `7f56645149d81c405e5de28afd60e5be7cd94617` | pass_with_non_blocking_findings | approved | self |
+| `docs: Node.js更新の本番配信結果を記録` | `7f56645149d81c405e5de28afd60e5be7cd94617` | pass_with_non_blocking_findings | approved | `ba2026446181e147c796500dd89227f0c5a15ab4` |
 
 ## Decisions and discoveries
 
@@ -117,6 +118,8 @@
 - Node.js 26.15.1の公式配布版にはnpm 11.21.3が同梱されている。READMEにnpm 11.20.0の選択手順を追加し、ローカル検証をWorkers Buildsのnpm指定とそろえた。
 - [READMEの公開手順](../../README.md#preview本番のスモークテスト) に従い、公開版のデプロイ識別子にはGitHubチェックとWranglerのデプロイログが一致して示すCloudflareのバージョンIDを記録した。
 - 2026-12-22の第1チェックポイントの独立レビューは、記録された候補ベースと追跡外を含む差分7ファイルが対象。依存グラフ、旧タスクのコミット参照、ハーネス、差分、検証ログ、生成成果物を照合し、指摘なし。Cloudflareでのビルド・配信は公開時に確認する。
+- オーナーの依頼により、完了記録を `main` へ共有する前に、レビュー範囲と第2チェックポイントの `self` を確定済みSHAに固定する。公開時の追加変更は履歴参照、ログの出典表記、レビュー記録に限る。確認はハーネス、差分、独立レビュー、マージ後のWorkers Buildsで行う。
+- 共有前の独立レビューは `pass_with_non_blocking_findings`。公開文書のログ出典から管理画面への直接リンクを外した。確定SHAを `main` の履歴に残すため、共有PRはマージコミット方式で取り込む。
 
 ## Handoff
 

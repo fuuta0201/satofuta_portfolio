@@ -11,11 +11,11 @@
 | プロジェクト名 | Futa Sato Portfolio Renewal |
 | 種別 | website |
 | 現在フェーズ | `P5` system verification／release |
-| 実行中タスク | `T-011`（in_progress） |
+| 実行中タスク | なし |
 | 次のreadyタスク | なし |
 | blocker | なし |
-| 最終検証 | 2026-12-14: Cloudflareの本番配信と、`main` の自動ビルド有効・Preview自動ビルド無効・キャッシュ無効の保存を確認 |
-| 次に行うこと | 次回の `main` 更新でCloudflare自動配信を確認する |
+| 最終検証 | 2026-12-22: `T-011` のNode.js 26.15.1によるCloudflare自動配信と本番スモークテストの成功を確認 |
+| 次に行うこと | なし |
 
 ## 1. Background and problem
 
@@ -216,7 +216,7 @@ K-001、K-002、K-005は、実装に関与していないWeb engineer 3名を対
 
 ### 7.2 Candidate comparison and selection
 
-2026-11-19の初回調査はproposalを撤回し、2026-11-21〜22に承認済みexperience要件を入力としてownerと一問ずつ再比較した。採用欄は確定判断、不採用欄は初回releaseで選ばない理由を示す。変動するversionと無料枠はfoundation／release時にも公式一次資料で再確認する。
+2026-11-19の初回調査はproposalを撤回し、2026-11-21〜22に承認済みexperience要件を入力としてownerと一問ずつ再比較した。以下の表は選定当時の比較を記録する。採用欄は確定判断、不採用欄は初回releaseで選ばない理由を示す。採用後の現行構成は7.3に記載し、変動するversionと無料枠はfoundation／release時にも公式一次資料で再確認する。
 
 #### Runtime and package manager
 
@@ -450,7 +450,7 @@ Cloudflareは100% deployとrollbackでも、伝播中にHTMLとassetのversion s
 | T-008 | P4 | Works一覧をproduction実装する | `docs/tasks/T-008-works-page.md` | done | required |
 | T-009 | P5 | 公開前のsystem verificationとrelease準備 | `docs/tasks/T-009-release-preparation.md` | done | required |
 | T-010 | P5 | Cloudflareの初回公開 | `docs/tasks/T-010-cloudflare-preview-rehearsal.md` | done | required |
-| T-011 | P5 | Node.js 26.15.1へのセキュリティ更新と本番配信 | `docs/tasks/T-011-node-security-upgrade.md` | in_progress | required |
+| T-011 | P5 | Node.js 26.15.1へのセキュリティ更新と本番配信 | `docs/tasks/T-011-node-security-upgrade.md` | done | required |
 
 ## 13. Decision log
 
